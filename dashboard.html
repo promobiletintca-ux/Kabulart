@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin Dashboard | Kabul Art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body data-page="dashboard">
+<main class="admin-shell">
+  <div class="admin-topbar">
+    <div class="admin-brand">
+      <p class="admin-muted">Kabul Art Administration</p>
+      <h1>Dashboard</h1>
+      <p>Manage paintings, uploads, and homepage content from one place.</p>
+    </div>
+
+    <div class="admin-actions">
+      <a class="admin-button" href="/admin/add-painting">Add Painting</a>
+      <button class="admin-button secondary" type="button" data-admin-logout>Log Out</button>
+    </div>
+  </div>
+
+  <div class="admin-dashboard-grid">
+    <section class="admin-panel">
+      <h2>Collection Overview</h2>
+      <div class="admin-list">
+        <div class="painting-row">
+          <div>
+            <h3>Total Paintings</h3>
+            <p id="paintings-total">0</p>
+          </div>
+          <div>
+            <h3>Featured</h3>
+            <p id="paintings-featured">0</p>
+          </div>
+          <div>
+            <h3>Available</h3>
+            <p id="paintings-available">0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Quick Links</h2>
+      <div class="admin-actions">
+        <a class="admin-button secondary" href="/admin/add-painting">New Artwork</a>
+        <a class="admin-button secondary" href="/index.html" target="_blank" rel="noreferrer">Open Website</a>
+      </div>
+      <p class="admin-muted">Tip: edit featured paintings and hero copy here, then preview the public site in a new tab.</p>
+    </section>
+  </div>
+
+  <div class="admin-dashboard-grid" style="margin-top: 1.25rem;">
+    <section class="admin-panel">
+      <h2>Manage Paintings</h2>
+      <div id="paintings-list" class="admin-list"></div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Website Settings</h2>
+      <form id="settings-form" class="admin-form">
+        <div class="admin-field">
+          <label for="heroTitle">Hero Title</label>
+          <input id="heroTitle" name="heroTitle">
+        </div>
+
+        <div class="admin-field">
+          <label for="heroCopy">Hero Copy</label>
+          <textarea id="heroCopy" name="heroCopy"></textarea>
+        </div>
+
+        <div class="admin-field">
+          <label for="contactHeading">Contact Section Heading</label>
+          <input id="contactHeading" name="contactHeading">
+        </div>
+
+        <div class="admin-field">
+          <label for="contactIntroTitle">Contact Intro Title</label>
+          <input id="contactIntroTitle" name="contactIntroTitle">
+        </div>
+
+        <div class="admin-field full">
+          <label for="contactIntroCopy">Contact Intro Copy</label>
+          <textarea id="contactIntroCopy" name="contactIntroCopy"></textarea>
+        </div>
+
+        <div class="admin-field">
+          <label for="contactEmail">Contact Email</label>
+          <input id="contactEmail" name="contactEmail" type="email">
+        </div>
+
+        <div class="admin-field">
+          <label for="contactPhone">Contact Phone</label>
+          <input id="contactPhone" name="contactPhone">
+        </div>
+
+        <div class="admin-field">
+          <label for="instagramUrl">Instagram URL</label>
+          <input id="instagramUrl" name="instagramUrl" type="url">
+        </div>
+
+        <div class="admin-field">
+          <label for="facebookUrl">Facebook URL</label>
+          <input id="facebookUrl" name="facebookUrl" type="url">
+        </div>
+
+        <div class="admin-field">
+          <label for="pinterestUrl">Pinterest URL</label>
+          <input id="pinterestUrl" name="pinterestUrl" type="url">
+        </div>
+
+        <div class="admin-field">
+          <label for="shippingNote">Shipping Note</label>
+          <textarea id="shippingNote" name="shippingNote"></textarea>
+        </div>
+
+        <div class="admin-field full">
+          <label for="footerBlurb">Footer Blurb</label>
+          <textarea id="footerBlurb" name="footerBlurb"></textarea>
+        </div>
+
+        <div class="admin-field">
+          <label for="footerEmail">Footer Email</label>
+          <input id="footerEmail" name="footerEmail" type="email">
+        </div>
+
+        <div class="admin-field full">
+          <label for="footerCopyright">Footer Copyright</label>
+          <input id="footerCopyright" name="footerCopyright">
+        </div>
+
+        <button class="admin-button" type="submit">Save Settings</button>
+        <p class="admin-status" data-admin-status aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script src="/admin/admin-app.js" defer></script>
+</body>
+</html>
