@@ -57,7 +57,7 @@
 
         list.innerHTML = paintings.map((painting) => `
             <article class="painting-row">
-                <img src="/${painting.image || "images/paintings/Abstract 2 Canvas.png"}" alt="${painting.altText || painting.title}">
+                <img src="/${painting.image || "images/paintings/abstract-2-canvas.png"}" alt="${painting.altText || painting.title}">
                 <div>
                     <h3>${painting.title}</h3>
                     <p>$${Number(painting.price).toLocaleString()} • ${painting.medium || "Medium not set"}</p>
@@ -203,7 +203,7 @@
                 form.featured.checked = Boolean(painting.featured);
 
                 if (preview) {
-                    preview.src = `/${painting.image || "images/paintings/Abstract 2 Canvas.png"}`;
+                    preview.src = `/${painting.image || "images/paintings/abstract-2-canvas.png"}`;
                 }
             } catch (error) {
                 setStatus(error.message, "error");
@@ -230,7 +230,7 @@
                 if (mode === "create") {
                     form.reset();
                     if (preview) {
-                        preview.src = "/images/paintings/Abstract 2 Canvas.png";
+                        preview.src = "/images/paintings/abstract-2-canvas.png";
                     }
                 }
             } catch (error) {

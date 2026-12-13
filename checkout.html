@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Checkout | Kabul Art</title>
-  <meta name="description" content="Secure checkout for your artwork purchase.">
+  <title>Artwork Order Request | Kabul Art</title>
+  <meta name="description" content="Review your selected original artwork and send Kabul Art an order request. Prices are shown in Canadian dollars; shipping and taxes are confirmed directly.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://kabulart.ca/checkout.html">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -53,19 +55,19 @@
             <div class="checkout-summary-totals">
               <div class="summary-row">
                 <span>Subtotal</span>
-                <strong id="checkout-subtotal">$0</strong>
+                <strong id="checkout-subtotal">$0 CAD</strong>
               </div>
               <div class="summary-row">
                 <span>Shipping</span>
-                <strong id="checkout-shipping">Calculated at delivery</strong>
+                <strong id="checkout-shipping">Confirmed before order</strong>
               </div>
               <div class="summary-row">
                 <span>Tax</span>
-                <strong id="checkout-tax">Calculated at delivery</strong>
+                <strong id="checkout-tax">Confirmed before order</strong>
               </div>
               <div class="summary-row total">
                 <span>Total</span>
-                <strong id="checkout-total">$0</strong>
+                <strong id="checkout-total">$0 CAD</strong>
               </div>
             </div>
             <button class="checkout-edit-cart" id="edit-cart-btn">← Edit Cart</button>
@@ -77,7 +79,7 @@
               <!-- Contact Information -->
               <fieldset class="form-section">
                 <legend>Contact Information</legend>
-                
+
                 <div class="form-group">
                   <label for="contact-name">Full Name *</label>
                   <input type="text" id="contact-name" name="fullName" placeholder="Your name" required>
@@ -132,34 +134,7 @@
                   <span class="error-message" aria-live="polite"></span>
                 </div>
               </fieldset>
-
-              <!-- Shipping Method -->
-              <fieldset class="form-section">
-                <legend>Shipping Method</legend>
-                <div class="shipping-options">
-                  <label class="shipping-option">
-                    <input type="radio" name="shipping" value="standard" checked>
-                    <span class="option-label">
-                      <strong>Standard Shipping</strong>
-                      <small>7-10 business days</small>
-                    </span>
-                  </label>
-                  <label class="shipping-option">
-                    <input type="radio" name="shipping" value="express">
-                    <span class="option-label">
-                      <strong>Express Shipping</strong>
-                      <small>3-5 business days</small>
-                    </span>
-                  </label>
-                  <label class="shipping-option">
-                    <input type="radio" name="shipping" value="priority">
-                    <span class="option-label">
-                      <strong>Priority Overnight</strong>
-                      <small>Next business day</small>
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
+              <fieldset class="form-section"><legend>Delivery</legend><p>Shipping method, insurance options, timing, and cost are confirmed for your destination before an order is accepted.</p></fieldset>
 
               <!-- Order Notes -->
               <fieldset class="form-section">
@@ -176,31 +151,11 @@
                 <legend>Agreements</legend>
                 <label class="checkbox-group">
                   <input type="checkbox" name="terms" required>
-                  <span>I agree to the <a href="#" target="_blank">Terms & Conditions</a> and <a href="#" target="_blank">Privacy Policy</a> *</span>
+                  <span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy-policy.html">Privacy Policy</a> *</span>
                 </label>
                 <span class="error-message" aria-live="polite"></span>
               </fieldset>
-
-              <!-- Payment Method Selection -->
-              <fieldset class="form-section">
-                <legend>Payment Method</legend>
-                <div class="payment-options">
-                  <label class="payment-option">
-                    <input type="radio" name="payment-method" value="stripe" checked>
-                    <span class="option-label">
-                      <strong>💳 Stripe</strong>
-                      <small>Credit/Debit Cards, Apple Pay, Google Pay</small>
-                    </span>
-                  </label>
-                  <label class="payment-option">
-                    <input type="radio" name="payment-method" value="paypal">
-                    <span class="option-label">
-                      <strong>🅿️ PayPal</strong>
-                      <small>PayPal Balance, Bank Account, Cards</small>
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
+              <fieldset class="form-section"><legend>Payment</legend><p>No payment details are collected on this website. The studio will confirm payment arrangements after confirming artwork availability and delivery details.</p></fieldset>
 
               <!-- Form Status -->
               <p id="checkout-status" class="form-status" aria-live="polite"></p>
@@ -208,7 +163,7 @@
               <!-- Actions -->
               <div class="checkout-actions">
                 <button type="button" class="button secondary-button" id="continue-shopping-btn">← Continue Shopping</button>
-                <button type="submit" class="button primary-button" id="proceed-payment-btn">Proceed to Payment</button>
+                <button type="submit" class="button primary-button" id="proceed-payment-btn">Continue to Contact</button>
               </div>
             </form>
           </div>
@@ -216,27 +171,27 @@
       </div>
     </section>
 
-    <section class="section trust-section" aria-label="Checkout security">
+    <section class="section trust-section" aria-label="Order request information">
       <div class="trust-grid reveal">
         <article class="trust-card">
           <div class="trust-icon">🔒</div>
-          <h3>Secure Checkout</h3>
-          <p>Your information is protected and never shared.</p>
+          <h3>Order Request</h3>
+          <p>Your request is handed to your email app for review before you send it.</p>
         </article>
         <article class="trust-card">
           <div class="trust-icon">📦</div>
-          <h3>Careful Packaging</h3>
-          <p>Artworks are securely packaged with premium materials.</p>
+          <h3>Artwork Care</h3>
+          <p>Packaging and handling are discussed for the selected artwork and destination.</p>
         </article>
         <article class="trust-card">
           <div class="trust-icon">🌍</div>
-          <h3>Worldwide Shipping</h3>
-          <p>We deliver to over 150 countries with full insurance.</p>
+          <h3>Shipping Quote</h3>
+          <p>Delivery options, insurance, timing, and cost are confirmed individually.</p>
         </article>
         <article class="trust-card">
           <div class="trust-icon">💬</div>
-          <h3>Support</h3>
-          <p>Need help? Contact us within 24 hours for assistance.</p>
+          <h3>Direct Contact</h3>
+          <p>Ask the studio any questions before confirming a purchase.</p>
         </article>
       </div>
     </section>
@@ -257,7 +212,7 @@
     <div class="cart-summary">
       <div class="cart-total-row">
         <span>Subtotal</span>
-        <strong id="cart-subtotal">$0</strong>
+        <strong id="cart-subtotal">$0 CAD</strong>
       </div>
       <div class="cart-total-row">
         <span>Shipping</span>
@@ -265,7 +220,7 @@
       </div>
       <div class="cart-total-row total">
         <span>Total</span>
-        <strong id="cart-total">$0</strong>
+        <strong id="cart-total">$0 CAD</strong>
       </div>
       <a class="button primary-button" href="checkout.html" id="cart-checkout">Proceed to Checkout</a>
     </div>
@@ -284,241 +239,58 @@
       <a href="index.html#about">About</a>
       <a href="index.html#contact">Contact</a>
     </div>
+
+    <nav class="footer-legal-links" aria-label="Policies">
+      <a href="shipping-returns.html">Shipping &amp; Returns</a>
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
   </footer>
 
   <script src="script.js" defer></script>
   <script>
-    // ===== PAYMENT CONFIGURATION =====
-    const STRIPE_PUBLISHABLE_KEY = 'pk_live_PLACEHOLDER_YOUR_STRIPE_PUBLISHABLE_KEY';
-    const PAYPAL_CLIENT_ID = 'PLACEHOLDER_YOUR_PAYPAL_CLIENT_ID';
-    const MERCHANT_EMAIL = 'your-email@kabulart.com'; // Replace with your email
-
-    // Checkout-specific logic
     document.addEventListener('DOMContentLoaded', () => {
-      const cart = JSON.parse(localStorage.getItem('cart-items')) || [];
-      const checkoutItemsContainer = document.getElementById('checkout-items');
-      const checkoutSubtotal = document.getElementById('checkout-subtotal');
-      const checkoutTotal = document.getElementById('checkout-total');
-      const checkoutForm = document.getElementById('checkout-form');
-      const editCartBtn = document.getElementById('edit-cart-btn');
-      const continueShoppingBtn = document.getElementById('continue-shopping-btn');
-      const checkoutStatus = document.getElementById('checkout-status');
-      const proceedPaymentBtn = document.getElementById('proceed-payment-btn');
-
-      // Display cart items
-      if (cart.length === 0) {
-        checkoutItemsContainer.innerHTML = '<p class="empty-cart-notice">Your cart is empty</p>';
-        checkoutForm.style.display = 'none';
-      } else {
-        checkoutItemsContainer.innerHTML = cart.map((item) => `
-          <div class="checkout-item">
-            <img src="${item.image}" alt="${item.title}" class="checkout-item-image">
-            <div class="checkout-item-details">
-              <h4>${item.title}</h4>
-              <p>${item.size}</p>
-              <p class="quantity">Qty: ${item.quantity}</p>
-            </div>
-            <div class="checkout-item-price">$${(item.price * item.quantity).toLocaleString()}</div>
-          </div>
-        `).join('');
-
-        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        checkoutSubtotal.textContent = `$${subtotal.toLocaleString()}`;
-        checkoutTotal.textContent = `$${subtotal.toLocaleString()}`;
+      const cart = JSON.parse(localStorage.getItem('kabulart_cart') || '[]');
+      const itemsNode = document.getElementById('checkout-items');
+      const subtotalNode = document.getElementById('checkout-subtotal');
+      const totalNode = document.getElementById('checkout-total');
+      const form = document.getElementById('checkout-form');
+      const status = document.getElementById('checkout-status');
+      const formatCAD = (amount) => `$${(Number(amount) || 0).toLocaleString('en-CA')} CAD`;
+      const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
+      if (itemsNode) {
+        itemsNode.innerHTML = cart.length ? cart.map((item) => `
+          <article class="checkout-item">
+            <img src="${safe(item.image)}" alt="${safe(item.title)}" class="checkout-item-image" loading="lazy">
+            <div class="checkout-item-details"><h3>${safe(item.title)}</h3><p>${safe(item.size || 'Original artwork')}</p><p>Qty: ${Number(item.quantity) || 1}</p></div>
+            <strong class="checkout-item-price">${formatCAD((Number(item.price) || 0) * (Number(item.quantity) || 1))}</strong>
+          </article>`).join('') : '<p class="empty-cart-notice">Your cart is empty. <a href="index.html#gallery">Browse the collection</a>.</p>';
       }
-
-      // Edit cart
-      editCartBtn.addEventListener('click', () => {
-        window.location.href = 'index.html#gallery';
-      });
-
-      continueShoppingBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = 'index.html#gallery';
-      });
-
-      // Form validation and payment processing
-      checkoutForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        const formData = new FormData(checkoutForm);
-        const errors = {};
-        let isValid = true;
-
-        // Validate required fields
-        const requiredFields = ['fullName', 'email', 'street', 'city', 'state', 'zip', 'country'];
-        requiredFields.forEach((field) => {
-          if (!formData.get(field)?.trim()) {
-            errors[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required`;
-            isValid = false;
-          }
-        });
-
-        // Validate email
-        if (formData.get('email') && !formData.get('email').includes('@')) {
-          errors.email = 'Please enter a valid email';
-          isValid = false;
-        }
-
-        // Validate terms
-        if (!formData.get('terms')) {
-          errors.terms = 'You must agree to the terms';
-          isValid = false;
-        }
-
-        // Clear previous errors
-        document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
-
-        if (!isValid) {
-          Object.entries(errors).forEach(([field, message]) => {
-            const input = document.querySelector(`[name="${field}"]`);
-            if (input?.parentElement) {
-              input.parentElement.querySelector('.error-message').textContent = message;
-            }
-          });
-          return;
-        }
-
-        // Store order data
-        const orderData = {
-          name: formData.get('fullName'),
-          email: formData.get('email'),
-          phone: formData.get('phone') || 'Not provided',
-          address: formData.get('street'),
-          city: formData.get('city'),
-          state: formData.get('state'),
-          zip: formData.get('zip'),
-          country: formData.get('country'),
-          shippingMethod: document.querySelector('input[name="shipping"]:checked').value,
-          notes: formData.get('notes') || 'None',
-          paymentMethod: formData.get('payment-method'),
-          cart: cart,
-          total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-        };
-
-        // Save order temporarily
-        localStorage.setItem('pending-checkout', JSON.stringify(orderData));
-
-        // Route to payment method
-        const paymentMethod = formData.get('payment-method');
-        if (paymentMethod === 'stripe') {
-          handleStripePayment(orderData);
-        } else if (paymentMethod === 'paypal') {
-          handlePayPalPayment(orderData);
-        }
-      });
-
-      // Handle Stripe Payment
-      function handleStripePayment(orderData) {
-        checkoutStatus.textContent = '⏳ Preparing Stripe payment...';
-        checkoutStatus.style.color = '#C8A96A';
-
-        // Build order summary for payment link
-        const orderSummary = buildOrderSummary(orderData);
-        const cartTotal = orderData.total;
-
-        // In production, you would create a Payment Link via Stripe API
-        // For now, we'll use Stripe Checkout approach with form post
-        // This is a simplified demo - replace with actual Stripe integration
-
-        // Option 1: Redirect to Stripe Payment Link (requires backend)
-        // const stripePaymentLinkId = 'plink_1PLACEHOLDER'; // Your payment link ID from Stripe
-        // window.location.href = `https://checkout.stripe.com/pay/${stripePaymentLinkId}`;
-
-        // Option 2: Store order and send to contact form (current approach)
-        localStorage.setItem('pending-order', JSON.stringify({
-          name: orderData.name,
-          email: orderData.email,
-          message: `PAYMENT REQUEST - STRIPE\n\n${orderSummary}\n\nCustomer has selected Stripe as payment method. Total: $${cartTotal}\n\nPlease send Stripe payment link via email to process this order.`
-        }));
-
-        // Clear cart
-        localStorage.removeItem('cart-items');
-        localStorage.removeItem('pending-checkout');
-
-        // Redirect to contact
+      if (subtotalNode) subtotalNode.textContent = formatCAD(subtotal);
+      if (totalNode) totalNode.textContent = formatCAD(subtotal);
+      if (form && !cart.length) form.hidden = true;
+      document.getElementById('edit-cart-btn')?.addEventListener('click', () => { window.location.href = 'index.html#gallery'; });
+      document.getElementById('continue-shopping-btn')?.addEventListener('click', () => { window.location.href = 'index.html#gallery'; });
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const values = new FormData(form);
+        const lines = cart.map((item) => `${Number(item.quantity) || 1} × ${item.title} — ${formatCAD((Number(item.price) || 0) * (Number(item.quantity) || 1))}`).join('\n');
+        const message = [
+          'Artwork order inquiry', '', lines, '',
+          `Artwork subtotal: ${formatCAD(subtotal)}`,
+          'Shipping and applicable taxes: to be confirmed before purchase.', '',
+          `Name: ${values.get('fullName')}`,
+          `Email: ${values.get('email')}`,
+          `Phone: ${values.get('phone') || 'Not provided'}`,
+          `Delivery address: ${values.get('street')}, ${values.get('city')}, ${values.get('state')} ${values.get('zip')}, ${values.get('country')}`,
+          `Notes: ${values.get('notes') || 'None'}`,
+        ].join('\n');
+        localStorage.setItem('pending-order', JSON.stringify({name: values.get('fullName'), email: values.get('email'), message}));
+        if (status) status.textContent = 'Your inquiry is ready. Review it on the contact page, then send it from your email app.';
         window.location.href = 'index.html#contact';
-      }
-
-      // Handle PayPal Payment
-      function handlePayPalPayment(orderData) {
-        checkoutStatus.textContent = '⏳ Preparing PayPal payment...';
-        checkoutStatus.style.color = '#C8A96A';
-
-        const orderSummary = buildOrderSummary(orderData);
-        const cartTotal = orderData.total;
-
-        // Option 1: Redirect to PayPal standard checkout
-        // This requires setting up PayPal IPN on your backend
-        // For now, we use email-based approach
-
-        // Option 2: Send order via email with PayPal link
-        localStorage.setItem('pending-order', JSON.stringify({
-          name: orderData.name,
-          email: orderData.email,
-          message: `PAYMENT REQUEST - PAYPAL\n\n${orderSummary}\n\nCustomer has selected PayPal as payment method. Total: $${cartTotal}\n\nPlease send PayPal payment link via email to process this order.`
-        }));
-
-        // Clear cart
-        localStorage.removeItem('cart-items');
-        localStorage.removeItem('pending-checkout');
-
-        // Redirect to contact
-        window.location.href = 'index.html#contact';
-      }
-
-      // Build formatted order summary
-      function buildOrderSummary(orderData) {
-        const itemsList = orderData.cart.map(item => 
-          `  ${item.quantity}x ${item.title} @ $${item.price} = $${(item.price * item.quantity).toLocaleString()}`
-        ).join('\n');
-
-        return `
-ARTWORK ORDER CONFIRMATION
-
-═══════════════════════════════════════
-
-CUSTOMER INFORMATION
-Name: ${orderData.name}
-Email: ${orderData.email}
-Phone: ${orderData.phone}
-
-SHIPPING ADDRESS
-${orderData.address}
-${orderData.city}, ${orderData.state} ${orderData.zip}
-${orderData.country}
-
-SHIPPING METHOD
-${formatShippingMethod(orderData.shippingMethod)}
-
-═══════════════════════════════════════
-
-ITEMS ORDERED
-${itemsList}
-
-SUBTOTAL: $${orderData.total.toLocaleString()}
-SHIPPING: Calculated at delivery
-TAX: Calculated at delivery
-═══════════════════════════════════════
-TOTAL: $${orderData.total.toLocaleString()}
-
-PAYMENT METHOD: ${orderData.paymentMethod === 'stripe' ? 'Stripe' : 'PayPal'}
-
-SPECIAL INSTRUCTIONS
-${orderData.notes}
-
-═══════════════════════════════════════
-        `.trim();
-      }
-
-      function formatShippingMethod(method) {
-        const methods = {
-          'standard': 'Standard Shipping (7-10 business days)',
-          'express': 'Express Shipping (3-5 business days)',
-          'priority': 'Priority Overnight (Next business day)'
-        };
-        return methods[method] || method;
-      }
+      });
     });
   </script>
 </body>

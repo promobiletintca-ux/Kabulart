@@ -15,46 +15,58 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     };
 
-    const reveals = document.querySelectorAll('.reveal');
-
+    let revealObserver;
+    const activateReveal = (element) => element.classList.add('active');
+    const observeReveals = (scope = document) => {
+        const targets = scope.querySelectorAll?.('.reveal') || [];
+        targets.forEach((reveal) => {
+            const bounds = reveal.getBoundingClientRect();
+            if (bounds.top < window.innerHeight && bounds.bottom > 0) activateReveal(reveal);
+            if (revealObserver && !reveal.classList.contains('active')) revealObserver.observe(reveal);
+        });
+    };
     const revealHashTarget = () => {
-        const targetId = decodeURIComponent(window.location.hash.slice(1));
+        let targetId = '';
+        try { targetId = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
         if (!targetId) return;
         const target = document.getElementById(targetId);
         if (!target) return;
-        const revealTarget = (node) => {
-            if (node.matches?.('.reveal')) node.classList.add('active');
-            node.querySelectorAll?.('.reveal').forEach((item) => item.classList.add('active'));
-        };
-        revealTarget(target);
-        const section = target.closest('section');
-        if (section) revealTarget(section);
+        if (target.matches('.reveal')) activateReveal(target);
+        target.querySelectorAll('.reveal').forEach(activateReveal);
+        target.closest('section')?.querySelectorAll('.reveal').forEach(activateReveal);
     };
-
-    window.addEventListener('hashchange', revealHashTarget);
-    revealHashTarget();
-
-    reveals.forEach((reveal) => {
-        const bounds = reveal.getBoundingClientRect();
-        if (bounds.top < window.innerHeight && bounds.bottom > 0) {
-            reveal.classList.add('active');
-        }
-    });
-
+    const revealVisibleOnScroll = () => {
+        document.querySelectorAll('.reveal:not(.active)').forEach((reveal) => {
+            const bounds = reveal.getBoundingClientRect();
+            if (bounds.top < window.innerHeight + 40 && bounds.bottom > 0) activateReveal(reveal);
+        });
+    };
     if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
+        revealObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                    observer.unobserve(entry.target);
+                    activateReveal(entry.target);
+                    revealObserver.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.15 });
-
-        reveals.forEach((reveal) => observer.observe(reveal));
-    } else {
-        reveals.forEach((reveal) => reveal.classList.add('active'));
+        }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
     }
+    observeReveals();
+    revealHashTarget();
+    window.addEventListener('hashchange', revealHashTarget);
+    window.addEventListener('scroll', revealVisibleOnScroll, { passive: true });
+    window.addEventListener('resize', revealVisibleOnScroll, { passive: true });
+    new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.matches('.reveal')) {
+                const bounds = node.getBoundingClientRect();
+                if (bounds.top < window.innerHeight && bounds.bottom > 0) activateReveal(node);
+                else revealObserver?.observe(node);
+            }
+            observeReveals(node);
+        }
+    }))).observe(document.body, { childList: true, subtree: true });
+    window.setTimeout(() => document.querySelectorAll('.reveal:not(.active)').forEach(activateReveal), 3500);
 
     const navToggle = document.querySelector('.nav-toggle');
     const navMenu = document.getElementById('nav-menu');
@@ -247,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dimensions: '48 × 36 in',
             price: 2800,
             status: 'available',
-            image: 'images/paintings/Abstract 2 Canvas.png',
+            image: 'images/paintings/abstract-2-canvas.png',
             altText: 'Golden Horizon original abstract painting by Farhad',
             description: 'Golden Horizon is a luminous abstract composition layered with rich texture, warm metallic tones, and an expansive sense of movement.',
             featured: true,
@@ -257,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Liminal Equilibrium',
             slug: 'liminal-equilibrium',
             medium: 'Oil on Canvas',
-            dimensions: '36 × 24 in',
+            dimensions: '16 × 20 in',
             price: 2200,
             status: 'available',
             image: 'images/paintings/liminal-equilibrium.png',
@@ -378,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const formatCurrency = (value) => {
         const amount = Number(value);
         if (!Number.isFinite(amount)) return 'Contact for price';
-        return `$${amount.toLocaleString()}`;
+        return `$${amount.toLocaleString('en-CA')} CAD`;
     };
 
     const formatMediumLabel = (medium = '') => {
@@ -400,7 +412,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const contactIntroTitle = document.querySelector('.contact-intro h3');
         const contactIntroCopy = document.querySelector('.contact-intro p:last-child');
         const footerBlurb = document.querySelector('.site-footer .footer-column p');
-        const footerConnectLinks = document.querySelectorAll('.site-footer .footer-column:last-child a');
         const footerBottom = document.querySelector('.footer-bottom p');
         const shippingCard = Array.from(document.querySelectorAll('.store-card')).find((card) => card.querySelector('h3')?.textContent.trim() === 'Shipping Information');
 
@@ -432,13 +443,6 @@ document.addEventListener('DOMContentLoaded', () => {
             footerBlurb.innerHTML = settings.footer_blurb.replace(/\n/g, '<br>');
         }
 
-        if (footerConnectLinks.length >= 4) {
-            if (settings.instagram_url) footerConnectLinks[0].href = settings.instagram_url;
-            if (settings.facebook_url) footerConnectLinks[1].href = settings.facebook_url;
-            if (settings.pinterest_url) footerConnectLinks[2].href = settings.pinterest_url;
-            if (settings.footer_email) footerConnectLinks[3].href = `mailto:${settings.footer_email}`;
-        }
-
         if (footerBottom && settings.footer_copyright) {
             footerBottom.textContent = settings.footer_copyright;
         }
@@ -458,13 +462,13 @@ document.addEventListener('DOMContentLoaded', () => {
             size: '48 × 36 in',
             price: 2800,
             status: 'available',
-            image: 'images/paintings/Abstract 2 Canvas.png',
+            image: 'images/paintings/abstract-2-canvas.png',
             alt: 'Golden Horizon',
         },
         {
             title: 'Liminal Equilibrium',
             medium: 'oil',
-            size: '36 × 24 in',
+            size: '16 × 20 in',
             price: 2200,
             status: 'available',
             image: 'images/paintings/liminal-equilibrium.png',
@@ -482,6 +486,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // Add more paintings here...
     ];
 
+    const optimizedCardImages = {
+        'golden-horizon': 'images/optimized/abstract-2-canvas-640.jpg',
+        'liminal-equilibrium': 'images/optimized/liminal-equilibrium-640.jpg',
+        'veiled-memories': 'images/optimized/still-waters-640.jpg',
+    };
+
     // Render function
     const renderGallery = (filteredPaintings) => {
         if (!galleryGrid) return;
@@ -490,7 +500,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filteredPaintings.forEach((painting) => {
             const cardHTML = `
                 <article class="project-card reveal" data-medium="${painting.medium}" data-status="${painting.status}" data-title="${painting.title}" data-image="${painting.image}" data-size="${painting.size}" data-price="$${painting.price.toLocaleString()}">
-                    <img class="project-image" src="${painting.image}" alt="${painting.alt}" loading="lazy">
+                    <img class="project-image" src="${painting.cardImage || optimizedCardImages[createSlugFromTitle(painting.title)] || painting.image}" data-lightbox-src="${painting.image}" alt="${painting.alt}" loading="lazy" decoding="async">
                     <div class="project-info">
                         <h3>${painting.title}</h3>
                         <p class="medium">Original ${painting.medium.charAt(0).toUpperCase() + painting.medium.slice(1)} on Canvas</p>
@@ -561,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!galleryGrid) return;
         galleryGrid.innerHTML = galleryItems.map((item) => `
             <article class="project-card reveal" data-medium="${item.medium}" data-status="${item.status}" data-title="${item.title}" data-image="${item.image}" data-size="${item.size}" data-price="${item.price}" data-description="${item.description}">
-                <img class="project-image" src="${item.image}" alt="${item.title} painting by Farhad" loading="lazy" data-lightbox-src="${item.image}">
+                <img class="project-image" src="${item.cardImage || optimizedCardImages[item.id] || item.image}" alt="${item.title} painting by Farhad" loading="lazy" decoding="async" data-lightbox-src="${item.image}">
                 <div class="project-info">
                     <div class="painting-badges">
                         <span class="badge ${item.status === 'Sold' ? 'badge-sold' : 'badge-available'}">${item.status || 'Available'}</span>
@@ -697,18 +707,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const medium = painting.medium || '';
         const normalizedMedium = medium.toLowerCase();
         const normalizedStatus = (painting.status || 'available').toLowerCase();
+        const slug = painting.slug || createSlugFromTitle(painting.title || '');
+        const image = painting.image || 'images/paintings/abstract-2-canvas.png';
 
         return {
-            id: painting.id || painting.slug || painting.title?.toLowerCase().replace(/\s+/g, '-') || `painting-${Date.now()}`,
+            id: painting.id || slug || `painting-${Date.now()}`,
             title: painting.title || 'Untitled',
-            slug: painting.slug || createSlugFromTitle(painting.title || ''),
-            image: painting.image || 'images/paintings/Abstract 2 Canvas.png',
+            slug,
+            image,
+            cardImage: painting.cardImage || optimizedCardImages[slug] || image,
             medium,
             mediumKey: normalizedMedium.includes('oil') ? 'oil' : normalizedMedium.includes('mixed') ? 'mixed' : 'acrylic',
             status: normalizedStatus,
             size: painting.dimensions || painting.size || '',
             priceValue: Number.isFinite(numericPrice) ? numericPrice : 0,
-            price: typeof painting.price === 'string' && painting.price.includes('$') ? painting.price : formatCurrency(numericPrice),
+            price: formatCurrency(numericPrice),
             description: painting.description || '',
             alt: painting.altText || `${painting.title || 'Artwork'} painting by Farhad`,
             featured: Boolean(painting.featured),
@@ -724,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         collectionGrid.innerHTML = items.slice(0, 9).map((item) => `
             <article class="collection-card">
-              <img src="${item.image}" alt="${item.alt}" loading="lazy" decoding="async">
+              <img src="${item.cardImage || item.image}" alt="${item.alt}" loading="lazy" decoding="async">
               <div class="collection-card-body">
                 <h3>${item.title}</h3>
                 <p class="card-subtitle">${formatMediumLabel(item.medium)}</p>
@@ -894,7 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const newItem = {
             id: `painting-${Date.now()}`,
             title: 'New Painting',
-            image: 'images/paintings/Abstract 2 Canvas.png',
+            image: 'images/paintings/abstract-2-canvas.png',
             medium: 'Acrylic',
             status: 'Available',
             size: '16" × 20"',
@@ -1557,56 +1570,82 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ===== SHOPPING CART =====
-    let cart = [];
+    // ===== SHARED CART =====
+    const CART_STORAGE_KEY = 'kabulart_cart';
+    const readCart = () => {
+        try {
+            const stored = localStorage.getItem(CART_STORAGE_KEY);
+            const legacy = stored ? JSON.parse(stored) : JSON.parse(localStorage.getItem('cart-items') || 'null');
+            if (!Array.isArray(legacy)) return [];
+            return legacy.map((item) => ({
+                id: item.id || String(item.title || 'artwork').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+                title: String(item.title || 'Artwork'),
+                price: Number(String(item.price || 0).replace(/[^0-9.]/g, '')) || 0,
+                image: String(item.image || 'images/optimized/abstract-2-canvas-640.jpg'),
+                size: String(item.size || ''),
+                quantity: Math.max(1, Number(item.quantity) || 1),
+            }));
+        } catch {
+            return [];
+        }
+    };
+    let cart = readCart();
     const cartSidebar = document.getElementById('cart-sidebar');
     const cartOverlay = document.getElementById('cart-overlay');
     const cartTrigger = document.getElementById('cart-trigger');
     const cartClose = document.querySelector('.cart-close');
     const cartItemsContainer = document.getElementById('cart-items');
-    const cartTotalAmount = document.getElementById('cart-total-amount');
-    const cartCount = document.getElementById('cart-count');
-    const checkoutButton = document.getElementById('checkout-btn');
-
+    const cartCountNodes = document.querySelectorAll('#cart-count');
+    const cartCheckout = document.getElementById('cart-checkout');
+    const formatCAD = (value) => `$${(Number(value) || 0).toLocaleString('en-CA')} CAD`;
+    const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[char]);
+    const saveCart = () => {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        localStorage.removeItem('cart-items');
+    };
     function updateCart() {
-        if (!cartItemsContainer || !cartTotalAmount) return;
-
-        cartItemsContainer.innerHTML = '';
-        let total = 0;
-
-        cart.forEach((item, index) => {
-            total += item.price;
-            cartItemsContainer.innerHTML += `
-                <div class="cart-item">
-                    <img src="${item.image}" width="70" height="70" style="object-fit:cover" alt="${item.title}">
-                    <div>
-                        <h4>${item.title}</h4>
-                        <p>$${item.price}</p>
-                        <button onclick="removeFromCart(${index})" style="color:red">Remove</button>
-                    </div>
-                </div>
-            `;
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        cartCountNodes.forEach((node) => { node.textContent = String(count); });
+        document.querySelectorAll('#cart-total, #cart-subtotal, #cart-total-amount').forEach((node) => {
+            node.textContent = formatCAD(subtotal);
         });
-
-        cartTotalAmount.textContent = total;
-        if (cartCount) cartCount.textContent = cart.length;
+        if (cartItemsContainer) {
+            cartItemsContainer.innerHTML = cart.length ? cart.map((item, index) => `
+                <article class="cart-item">
+                    <img class="cart-item-image" src="${escapeHTML(item.image)}" width="80" height="80" alt="${escapeHTML(item.title)}" loading="lazy">
+                    <div class="cart-item-content">
+                        <strong class="cart-item-title">${escapeHTML(item.title)}</strong>
+                        ${item.size ? `<span class="cart-item-meta">${escapeHTML(item.size)}</span>` : ''}
+                        <span class="cart-item-price">${formatCAD(item.price)}</span>
+                        <button class="cart-remove-button" type="button" data-cart-remove="${index}" aria-label="Remove ${escapeHTML(item.title)} from cart">Remove</button>
+                    </div>
+                </article>`).join('') : '<div class="cart-empty"><p>Your cart is empty</p><p class="cart-empty-hint">Explore the collection to find an original.</p></div>';
+        }
+        if (cartCheckout) {
+            cartCheckout.setAttribute('aria-disabled', String(count === 0));
+            cartCheckout.classList.toggle('is-disabled', count === 0);
+        }
     }
-
-    function addToCart(title, price, image) {
-        cart.push({ title, price, image });
+    const addToCart = (title, price, image, size = '') => {
+        const id = createSlugFromTitle(title);
+        if (!cart.some((item) => item.id === id)) {
+            cart.push({ id, title, price: Number(String(price).replace(/[^0-9.]/g, '')) || 0, image, size, quantity: 1 });
+            saveCart();
+        }
         updateCart();
-        alert(`${title} added to cart!`);
-    }
-
-    function removeFromCart(index) {
-        cart.splice(index, 1);
+        openCart();
+    };
+    const removeFromCart = (index) => {
+        cart.splice(Number(index), 1);
+        saveCart();
         updateCart();
-    }
-
+    };
     window.addToCart = addToCart;
     window.updateCart = updateCart;
     window.removeFromCart = removeFromCart;
-
     const openCart = () => {
         cartSidebar?.classList.add('open');
         cartOverlay?.classList.add('active');
@@ -1614,7 +1653,6 @@ document.addEventListener('DOMContentLoaded', () => {
         cartOverlay?.setAttribute('aria-hidden', 'false');
         lockScroll('cart');
     };
-
     const closeCart = () => {
         cartSidebar?.classList.remove('open');
         cartOverlay?.classList.remove('active');
@@ -1622,61 +1660,33 @@ document.addEventListener('DOMContentLoaded', () => {
         cartOverlay?.setAttribute('aria-hidden', 'true');
         unlockScroll('cart');
     };
-
-    if (cartTrigger) {
-        cartTrigger.addEventListener('click', (event) => {
-            event.preventDefault();
-            openCart();
-        });
-    }
-
-    if (cartClose) {
-        cartClose.addEventListener('click', closeCart);
-    }
-
-    if (cartOverlay) {
-        cartOverlay.addEventListener('click', closeCart);
-    }
-
-    if (checkoutButton) {
-        checkoutButton.addEventListener('click', () => {
-            window.location.href = 'checkout.html';
-        });
-    }
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && navMenu?.classList.contains('active')) {
-            closeMenu();
-        }
-        if (event.key === 'Escape' && cartSidebar?.classList.contains('open')) {
-            closeCart();
-        }
+    cartTrigger?.addEventListener('click', (event) => { event.preventDefault(); openCart(); });
+    cartClose?.addEventListener('click', closeCart);
+    cartOverlay?.addEventListener('click', closeCart);
+    cartCheckout?.addEventListener('click', (event) => {
+        if (!cart.length) event.preventDefault();
     });
-
     document.addEventListener('click', (event) => {
-        if (event.target.classList.contains('add-to-cart')) {
-            const title = event.target.dataset.title;
-            const price = parseInt(event.target.dataset.price);
-            const image = event.target.dataset.image;
-            addToCart(title, price, image);
-        }
+        const removeButton = event.target.closest('[data-cart-remove]');
+        if (removeButton) removeFromCart(removeButton.dataset.cartRemove);
+        const addButton = event.target.closest('.add-to-cart');
+        if (addButton) addToCart(addButton.dataset.title || 'Artwork', addButton.dataset.price || 0, addButton.dataset.image || 'images/optimized/abstract-2-canvas-640.jpg', addButton.dataset.size || '');
     });
-
-    // Add to cart buttons
-    document.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
-        btn.addEventListener('click', (event) => {
+    document.querySelectorAll('[data-add-to-cart]').forEach((button) => {
+        button.addEventListener('click', (event) => {
             event.preventDefault();
-            const title = btn.dataset.title || 'Artwork';
-            const price = parseInt(btn.dataset.price) || 0;
-            const image = btn.dataset.image || 'images/paintings/Abstract 2 Canvas.png';
-
-            addToCart(title, price, image);
-            openCart();
+            addToCart(button.dataset.title || 'Artwork', button.dataset.price || 0, button.dataset.image || 'images/optimized/abstract-2-canvas-640.jpg', button.dataset.size || '');
         });
     });
-
-    // Initialize cart UI
+    window.addEventListener('storage', (event) => {
+        if (event.key === CART_STORAGE_KEY) { cart = readCart(); updateCart(); }
+    });
+    window.addEventListener('pageshow', () => { cart = readCart(); updateCart(); });
     updateCart();
+    if (cart.length) saveCart();
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && cartSidebar?.classList.contains('open')) closeCart();
+    });
 
     // ===== CONTACT FORM AUTO-FILL (from checkout) =====
     const contactForm = document.getElementById('contact-form');
@@ -1688,10 +1698,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const nameField = document.getElementById('name');
         const emailField = document.getElementById('email');
         const messageField = document.getElementById('message');
+        const subjectField = document.getElementById('subject');
 
         if (nameField) nameField.value = orderData.name;
         if (emailField) emailField.value = orderData.email;
         if (messageField) messageField.value = orderData.message;
+        if (subjectField) subjectField.value = 'purchase';
 
         // Auto-scroll to contact form
         setTimeout(() => {
@@ -1724,13 +1736,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (isValid && formStatus) {
-                formStatus.textContent = "Thank you! Your message has been sent successfully. I'll reply soon.";
-                formStatus.style.color = 'green';
-                contactForm.reset();
-
-                setTimeout(() => {
-                    formStatus.textContent = '';
-                }, 5000);
+                const formData = new FormData(contactForm);
+                const subject = encodeURIComponent(formData.get('subject') || 'Kabul Art inquiry');
+                const message = Array.from(formData.entries()).map(([label, value]) => `${label}: ${value}`).join('\n');
+                formStatus.textContent = 'Your email app will open with this message. Review it and send to complete your inquiry.';
+                formStatus.style.color = '#D8B67A';
+                window.location.href = `mailto:info@kabulart.ca?subject=${subject}&body=${encodeURIComponent(message)}`;
             }
         });
     }
