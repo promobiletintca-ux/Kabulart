@@ -1786,8 +1786,8 @@ main {
 
 .back-to-top {
     position: fixed;
-    right: 1.25rem;
-    bottom: 1.25rem;
+    right: 4.5rem;
+    bottom: 2rem;
     width: 48px;
     height: 48px;
     border: 0;
@@ -1816,7 +1816,7 @@ main > .section:not(.hero),
 .trust-section,
 .site-footer {
     content-visibility: auto;
-    contain-intrinsic-size: 1px 900px;
+    contain-intrinsic-size: 1px 650px;
 }
 
 @media (prefers-reduced-motion: reduce) {

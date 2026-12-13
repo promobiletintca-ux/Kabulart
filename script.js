@@ -17,6 +17,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reveals = document.querySelectorAll('.reveal');
 
+    const revealHashTarget = () => {
+        const targetId = decodeURIComponent(window.location.hash.slice(1));
+        if (!targetId) return;
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        const revealTarget = (node) => {
+            if (node.matches?.('.reveal')) node.classList.add('active');
+            node.querySelectorAll?.('.reveal').forEach((item) => item.classList.add('active'));
+        };
+        revealTarget(target);
+        const section = target.closest('section');
+        if (section) revealTarget(section);
+    };
+
+    window.addEventListener('hashchange', revealHashTarget);
+    revealHashTarget();
+
+    reveals.forEach((reveal) => {
+        const bounds = reveal.getBoundingClientRect();
+        if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+            reveal.classList.add('active');
+        }
+    });
+
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
@@ -249,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dimensions: '30 × 40 in',
             price: 2600,
             status: 'available',
-            image: 'images/paintings/still-waters.png.png',
+            image: 'images/paintings/still-waters.png',
             altText: 'Veiled Memories original abstract painting by Farhad',
             description: 'Veiled Memories brings together layered surfaces, softness, and quiet depth.',
             featured: true,
@@ -363,18 +387,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const getArtworkPageHref = (slug = '') => artworkPageMap[slug] || 'index.html#gallery';
 
-    const fetchJson = async (url) => {
-        const response = await fetch(url, {
-            headers: { Accept: 'application/json' },
-        });
-
-        if (!response.ok) {
-            throw new Error(`Request failed for ${url}`);
-        }
-
-        return response.json();
-    };
-
     const applyPublicSettings = (settings = {}) => {
         if (heroTitle && settings.hero_title) {
             heroTitle.innerHTML = settings.hero_title.replace(/\n/g, '<br>');
@@ -464,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
             size: '30 × 40 in',
             price: 2600,
             status: 'available',
-            image: 'images/paintings/still-waters.png.png',
+            image: 'images/paintings/still-waters.png',
             alt: 'Veiled Memories',
         },
         // Add more paintings here...
@@ -846,26 +858,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const hydratePublicSite = async () => {
+    const hydratePublicSite = () => {
         let paintingsData = fallbackPaintings.map(normalizePainting);
         let settingsData = defaultPublicSettings;
-
-        try {
-            const [paintingsResponse, settingsResponse] = await Promise.all([
-                fetchJson('/api/paintings'),
-                fetchJson('/api/settings'),
-            ]);
-
-            if (Array.isArray(paintingsResponse.paintings) && paintingsResponse.paintings.length) {
-                paintingsData = paintingsResponse.paintings.map(normalizePainting);
-            }
-
-            if (settingsResponse.settings) {
-                settingsData = { ...defaultPublicSettings, ...settingsResponse.settings };
-            }
-        } catch (error) {
-            // Static HTML remains as a graceful fallback when the API is unavailable.
-        }
 
         applyPublicSettings(settingsData);
 
@@ -1013,6 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lightboxImage.src = src;
         lightboxImage.alt = alt;
+        lightboxImage.hidden = false;
         if (lightboxTitle) lightboxTitle.textContent = cardTitle;
         if (lightboxMedium) lightboxMedium.textContent = cardMedium;
         if (lightboxSize) lightboxSize.textContent = cardSize;
@@ -1037,7 +1033,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!lightbox || !lightboxImage) return;
         lightbox.classList.remove('active');
         lightbox.setAttribute('aria-hidden', 'true');
-        lightboxImage.src = '';
+        lightboxImage.removeAttribute('src');
+        lightboxImage.hidden = true;
         unlockScroll('lightbox');
     };
 
