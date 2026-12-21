@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=/">
   <title>Page not found | Kabul Art</title>
   <script>
-    window.location.replace("/");
+    const segments = window.location.pathname.split("/").filter(Boolean);
+    const siteRoot = window.location.hostname.endsWith(".github.io") && segments.length
+      ? `/${segments[0]}/`
+      : "/";
+    window.location.replace(siteRoot);
   </script>
 </head>
 <body>
