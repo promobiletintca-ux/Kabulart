@@ -249,6 +249,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'amber-drift': 'amber-drift.html',
         'velvet-silence': 'velvet-silence.html',
         'midnight-bloom': 'midnight-bloom.html',
+        'earth-harmony': 'earth-harmony.html',
+        'ivory-harmony': 'ivory-harmony.html',
     };
 
     const fallbackPaintings = [
@@ -290,6 +292,31 @@ document.addEventListener('DOMContentLoaded', () => {
             description: 'Veiled Memories brings together layered surfaces, softness, and quiet depth.',
             featured: true,
             year: '2024',
+        },
+        {
+            title: 'Earth & Harmony',
+            slug: 'earth-harmony',
+            medium: 'textured acrylic on stretched canvas',
+            dimensions: '2 canvases; each 24 × 30 in; set 48 × 30 in (excluding spacing)',
+            price: 549,
+            status: 'available',
+            image: 'images/optimized/earth-harmony-set-1536.webp',
+            altText: 'Earth & Harmony pair of raised-texture abstract canvases in cream and warm brown',
+            description: 'A set of two unframed stretched canvases in original acrylic with hand-applied raised texture.',
+            featured: true,
+        },
+        {
+            title: 'Ivory Harmony',
+            slug: 'ivory-harmony',
+            medium: 'textured acrylic on stretched canvas',
+            dimensions: '30 × 40 cm (approximately 12 × 16 in)',
+            price: 129,
+            status: 'available',
+            image: 'images/optimized/ivory-harmony-1086.webp',
+            altText: 'Ivory Harmony unframed black and off-white abstract canvas with raised curved texture',
+            description: 'An unframed stretched canvas in original acrylic with hand-applied raised 3D texture.',
+            featured: true,
+            year: '2026',
         },
     ];
 
@@ -490,6 +517,18 @@ document.addEventListener('DOMContentLoaded', () => {
         'golden-horizon': 'images/optimized/abstract-2-canvas-640.jpg',
         'liminal-equilibrium': 'images/optimized/liminal-equilibrium-640.jpg',
         'veiled-memories': 'images/optimized/still-waters-640.jpg',
+        'earth-harmony': 'images/optimized/earth-harmony-set-480.webp',
+        'ivory-harmony': 'images/optimized/ivory-harmony-360.webp',
+    };
+
+    const responsiveCardImageSets = {
+        'earth-harmony': 'images/optimized/earth-harmony-set-480.webp 480w, images/optimized/earth-harmony-set-800.webp 800w, images/optimized/earth-harmony-set-1200.webp 1200w, images/optimized/earth-harmony-set-1536.webp 1536w',
+        'ivory-harmony': 'images/optimized/ivory-harmony-360.webp 360w, images/optimized/ivory-harmony-640.webp 640w, images/optimized/ivory-harmony-960.webp 960w, images/optimized/ivory-harmony-1086.webp 1086w',
+    };
+
+    const getResponsiveCardImageAttributes = (slug) => {
+        const srcset = responsiveCardImageSets[slug];
+        return srcset ? `srcset="${srcset}" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 33vw"` : '';
     };
 
     // Render function
@@ -571,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!galleryGrid) return;
         galleryGrid.innerHTML = galleryItems.map((item) => `
             <article class="project-card reveal" data-medium="${item.medium}" data-status="${item.status}" data-title="${item.title}" data-image="${item.image}" data-size="${item.size}" data-price="${item.price}" data-description="${item.description}">
-                <img class="project-image" src="${item.cardImage || optimizedCardImages[item.id] || item.image}" alt="${item.title} painting by Farhad" loading="lazy" decoding="async" data-lightbox-src="${item.image}">
+                <img class="project-image" src="${item.cardImage || optimizedCardImages[item.id] || item.image}" ${getResponsiveCardImageAttributes(item.id)} alt="${item.alt || `${item.title} original artwork`}" loading="lazy" decoding="async" data-lightbox-src="${item.image}">
                 <div class="project-info">
                     <div class="painting-badges">
                         <span class="badge ${item.status === 'Sold' ? 'badge-sold' : 'badge-available'}">${item.status || 'Available'}</span>
@@ -579,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span>${item.medium} • ${item.size}</span>
                     <h3>${item.title}</h3>
                     <p>${item.price}</p>
-                    <button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${String(item.price).replace(/[^0-9]/g, '')}" data-image="${item.image}">Add to Cart</button>
+                    <button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${String(item.price).replace(/[^0-9]/g, '')}" data-image="${item.image}" data-size="${item.size}">Add to Cart</button>
                 </div>
             </article>
         `).join('');
@@ -737,7 +776,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         collectionGrid.innerHTML = items.slice(0, 9).map((item) => `
             <article class="collection-card">
-              <img src="${item.cardImage || item.image}" alt="${item.alt}" loading="lazy" decoding="async">
+              <img src="${item.cardImage || item.image}" ${getResponsiveCardImageAttributes(item.slug)} alt="${item.alt}" loading="lazy" decoding="async">
               <div class="collection-card-body">
                 <h3>${item.title}</h3>
                 <p class="card-subtitle">${formatMediumLabel(item.medium)}</p>
@@ -746,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="card-price">${item.price}</p>
                 <div class="painting-actions">
                   <a class="button small-button secondary-button" href="${getArtworkPageHref(item.slug)}">View Artwork</a>
-                  <button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${item.priceValue}" data-image="${item.image}">Add to Cart</button>
+                  <button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${item.priceValue}" data-image="${item.image}" data-size="${item.size}">Add to Cart</button>
                 </div>
               </div>
             </article>
@@ -882,6 +921,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 id: item.id,
                 title: item.title,
                 image: item.image,
+                alt: item.alt,
                 medium: item.mediumKey,
                 status: item.status,
                 size: item.size,
@@ -1321,6 +1361,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const mainSurface = createZoomSurface(mainStage, mainImage, null, { maxScale: 3.5, wheelStep: 0.18 });
             const modalSurface = createZoomSurface(modalStage, modalImage, zoomLabel, { maxScale: 5, wheelStep: 0.22 });
+            let modalOpener = null;
 
             const setActiveThumb = (activeButton) => {
                 thumbs.forEach((button) => {
@@ -1353,14 +1394,19 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             const openModal = () => {
+                const activeElement = document.activeElement;
+                modalOpener = activeElement instanceof HTMLElement && activeElement !== document.body ? activeElement : mainStage;
                 modal.classList.add('active');
                 modal.setAttribute('aria-hidden', 'false');
+                modalCloseButton?.focus();
                 lockScroll('artwork-modal');
                 modalSurface?.reset();
                 modalSurface?.syncImageState();
             };
 
             const closeModal = () => {
+                if (modalOpener?.isConnected) modalOpener.focus();
+                modalOpener = null;
                 modal.classList.remove('active');
                 modal.setAttribute('aria-hidden', 'true');
                 unlockScroll('artwork-modal');

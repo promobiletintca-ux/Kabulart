@@ -151,3 +151,24 @@ Update the domain from `https://kabulart.com` to your actual domain when deployi
 The template is self-contained and uses the same styles as your main site. Just fill in the placeholders and you're done!
 
 Need help creating a specific page? Let me know which artwork and I'll create it for you.
+
+## Recently Added Artwork
+
+### Earth & Harmony
+- Price: $549 CAD for the set of two
+- Medium: Original acrylic on stretched canvas with hand-applied raised texture
+- Dimensions: 24 × 30 in (61 × 76.2 cm) per canvas; 48 × 30 in combined, excluding spacing
+- Framing: Unframed; optional decorative framing is quoted separately
+- Availability: Available
+- Page: `earth-harmony.html`
+
+### Ivory Harmony
+- Price: $129 CAD
+- Medium: Original acrylic on stretched canvas with hand-applied raised 3D texture
+- Dimensions: 30 × 40 cm (approximately 12 × 16 in)
+- Framing: Unframed; optional decorative framing is quoted separately
+- Year: 2026
+- Availability: Available
+- Page: `ivory-harmony.html`
+
+Both listings offer local pickup in Durham Region, Ontario. Shipping and protective packaging costs are confirmed before purchase. Responsive WebP image derivatives are stored in `images/optimized/`.
