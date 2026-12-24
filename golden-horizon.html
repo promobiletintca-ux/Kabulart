@@ -24,44 +24,71 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": ["Product", "VisualArtwork"],
-    "name": "Golden Horizon",
-    "url": "https://kabulart.ca/golden-horizon.html",
-    "image": [
-      "https://kabulart.ca/images/paintings/abstract-2-canvas.png",
-      "https://kabulart.ca/images/paintings/golden-horizon%201.png",
-      "https://kabulart.ca/images/paintings/golden-horizon%202.png"
-    ],
-    "description": "Golden Horizon is an original abstract acrylic painting on canvas by Farhad for Kabul Art, layered with rich texture, luminous depth, and warm movement.",
-    "brand": {
-      "@type": "Brand",
-      "name": "Kabul Art"
-    },
-    "creator": {
-      "@type": "Person",
-      "name": "Farhad"
-    },
-    "artform": "Abstract painting",
-    "artMedium": "Acrylic on canvas",
-    "height": {
-      "@type": "QuantitativeValue",
-      "value": 36,
-      "unitCode": "INH"
-    },
-    "width": {
-      "@type": "QuantitativeValue",
-      "value": 48,
-      "unitCode": "INH"
-    },
-    "dateCreated": "2026",
-    "offers": {
-      "@type": "Offer",
-      "price": "2800",
-      "priceCurrency": "CAD",
-      "availability": "https://schema.org/InStock",
-      "itemCondition": "https://schema.org/NewCondition",
-      "url": "https://kabulart.ca/golden-horizon.html"
-    }
+    "@graph": [
+      {
+        "@type": ["VisualArtwork", "Product"],
+        "@id": "https://kabulart.ca/paintings/golden-horizon#artwork",
+        "url": "https://kabulart.ca/paintings/golden-horizon",
+        "name": "Golden Horizon",
+        "description": "Original textured abstract acrylic and oil painting on stretched canvas by Farhad. Features rich earth tones and metallic accents.",
+        "image": [
+          "https://kabulart.ca/images/golden-horizon-main.jpg",
+          "https://kabulart.ca/images/golden-horizon-texture.jpg",
+          "https://kabulart.ca/images/golden-horizon-room.jpg"
+        ],
+        "creator": {
+          "@type": "Person",
+          "@id": "https://kabulart.ca/#artist",
+          "name": "Farhad",
+          "jobTitle": "Fine Artist",
+          "url": "https://kabulart.ca/about"
+        },
+        "artMedium": "Acrylic and Oil on Canvas",
+        "artform": "Painting",
+        "artworkSurface": "Canvas",
+        "accessMode": "visual",
+        "width": {
+          "@type": "Distance",
+          "name": "48 inches"
+        },
+        "height": {
+          "@type": "Distance",
+          "name": "36 inches"
+        },
+        "depth": {
+          "@type": "Distance",
+          "name": "1.5 inches"
+        },
+        "material": "Stretched Cotton Canvas, Heavy Body Acrylics, Oil Pigment",
+        "productionDate": "2026",
+        "brand": {
+          "@type": "Brand",
+          "name": "Kabul Art"
+        },
+        "offers": {
+          "@type": "Offer",
+          "url": "https://kabulart.ca/paintings/golden-horizon",
+          "price": "2800.00",
+          "priceCurrency": "CAD",
+          "priceValidUntil": "2027-12-31",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@type": "Organization",
+            "name": "Kabul Art",
+            "url": "https://kabulart.ca"
+          },
+          "hasMerchantReturnPolicy": {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": "CA",
+            "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+            "merchantReturnDays": 14,
+            "returnMethod": "https://schema.org/ReturnByMail",
+            "returnFees": "https://schema.org/CustomerReturnFees"
+          }
+        }
+      }
+    ]
   }
   </script>
 </head>
