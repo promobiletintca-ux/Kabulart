@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const artworkPageMap = {
         'golden-horizon': 'golden-horizon.html',
-        'painting-golden-horizon': 'painting-golden-horizon.html',
+        'painting-golden-horizon': 'golden-horizon.html',
         'liminal-equilibrium': 'liminal-equilibrium.html',
         'veiled-memories': 'veiled-memories.html',
         'echoes-of-dawn': 'echoes-of-dawn.html',
