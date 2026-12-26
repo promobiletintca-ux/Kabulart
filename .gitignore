@@ -1,1 +1,7 @@
 netlify-deploy/
+/dist/
+/.dist-build-manifest.json
+/.dist-build.lock
+/.dist-build-journal.json
+/.dist-build-stage-*/
+/.dist-build-backup-*/
