@@ -59,6 +59,10 @@ img[loading="lazy"] {
     content-visibility: auto;
 }
 
+#nl-badge-frame {
+    display: none !important;
+}
+
 body.menu-open,
 body.modal-open,
 body.cart-open,
