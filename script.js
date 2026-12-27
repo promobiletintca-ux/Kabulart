@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sections = document.querySelectorAll('section[id]');
     const siteHeader = document.querySelector('.site-header');
     const scrollLocks = new Set();
+    let menuScrollPosition = 0;
 
     const syncBodyScrollLock = () => {
         const shouldLock = scrollLocks.size > 0;
@@ -121,22 +122,38 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let navOverlay = null;
+    const isMobileNav = () => window.innerWidth <= 768;
 
-    const closeMenu = () => {
+    const closeMenu = ({ restoreFocus = true, restoreScroll = true } = {}) => {
         if (!navToggle || !navMenu) return;
+        if (!navMenu.classList.contains('active')) return;
         navMenu.classList.remove('active');
+        navMenu.setAttribute('aria-hidden', String(isMobileNav()));
+        navMenu.inert = isMobileNav();
         navToggle.setAttribute('aria-expanded', 'false');
         navToggle.setAttribute('aria-label', 'Open navigation');
         navOverlay?.classList.remove('active');
+        navOverlay?.setAttribute('aria-hidden', 'true');
+        if (navOverlay) navOverlay.inert = true;
         unlockScroll('menu');
+        if (restoreScroll) {
+            window.scrollTo({ top: menuScrollPosition, behavior: 'instant' });
+        }
+        if (restoreFocus) navToggle.focus({ preventScroll: true });
     };
 
     const openMenu = () => {
-        if (!navToggle || !navMenu) return;
+        if (!navToggle || !navMenu || !isMobileNav()) return;
+        if (navMenu.classList.contains('active')) return;
+        menuScrollPosition = window.scrollY;
         navMenu.classList.add('active');
+        navMenu.setAttribute('aria-hidden', 'false');
+        navMenu.inert = false;
         navToggle.setAttribute('aria-expanded', 'true');
         navToggle.setAttribute('aria-label', 'Close navigation');
         navOverlay?.classList.add('active');
+        navOverlay?.setAttribute('aria-hidden', 'false');
+        if (navOverlay) navOverlay.inert = false;
         lockScroll('menu');
     };
 
@@ -146,7 +163,12 @@ document.addEventListener('DOMContentLoaded', () => {
         navOverlay.type = 'button';
         navOverlay.className = 'nav-menu-overlay';
         navOverlay.setAttribute('aria-label', 'Close navigation menu');
+        navOverlay.setAttribute('aria-hidden', 'true');
+        navOverlay.inert = true;
         document.body.appendChild(navOverlay);
+        navMenu.setAttribute('aria-hidden', String(isMobileNav()));
+        navMenu.inert = isMobileNav();
+        navToggle.setAttribute('aria-expanded', 'false');
 
         navToggle.addEventListener('click', () => {
             const expanded = navToggle.getAttribute('aria-expanded') === 'true';
@@ -161,8 +183,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
         navMenu.querySelectorAll('a').forEach((link) => {
             link.addEventListener('click', () => {
-                closeMenu();
+                const targetUrl = new URL(link.href, window.location.href);
+                const normalizePath = (path) =>
+                    path.endsWith('/index.html') ? path.slice(0, -10) || '/' : path;
+                const sameDocument =
+                    targetUrl.origin === window.location.origin &&
+                    normalizePath(targetUrl.pathname) === normalizePath(window.location.pathname) &&
+                    targetUrl.search === window.location.search;
+                const target = sameDocument && targetUrl.hash
+                    ? document.getElementById(decodeURIComponent(targetUrl.hash.slice(1)))
+                    : null;
+
+                closeMenu({
+                    restoreFocus: !sameDocument || !target,
+                    restoreScroll: !sameDocument || !target,
+                });
+                if (target) {
+                    window.requestAnimationFrame(() => {
+                        target.setAttribute('tabindex', '-1');
+                        target.focus({ preventScroll: true });
+                    });
+                }
             });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (!navMenu.classList.contains('active')) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeMenu();
+                return;
+            }
+            if (event.key !== 'Tab' || navLinks.length === 0) return;
+
+            const activeElement = document.activeElement;
+            const lastLink = navLinks[navLinks.length - 1];
+            if (event.shiftKey && activeElement === navToggle) {
+                event.preventDefault();
+                lastLink.focus();
+            } else if (!event.shiftKey && activeElement === lastLink) {
+                event.preventDefault();
+                navToggle.focus();
+            } else if (
+                activeElement !== navToggle &&
+                !navMenu.contains(activeElement)
+            ) {
+                event.preventDefault();
+                navLinks[0].focus();
+            }
         });
 
         document.addEventListener('click', (event) => {
@@ -172,8 +240,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         window.addEventListener('resize', () => {
-            if (window.innerWidth > 768) {
-                closeMenu();
+            if (!isMobileNav() && navMenu.classList.contains('active')) {
+                closeMenu({ restoreFocus: false });
+            } else if (isMobileNav() && !navMenu.classList.contains('active')) {
+                navMenu.setAttribute('aria-hidden', 'true');
+                navMenu.inert = true;
+            } else {
+                navMenu.setAttribute('aria-hidden', 'false');
+                navMenu.inert = false;
             }
         }, { passive: true });
     }
@@ -238,20 +312,6 @@ document.addEventListener('DOMContentLoaded', () => {
         heroCopy: 'Discover handcrafted original paintings created by Farhad. Each artwork is one of a kind, bringing texture, emotion, and timeless elegance into your home.',
     };
 
-    const artworkPageMap = {
-        'golden-horizon': 'golden-horizon.html',
-        'liminal-equilibrium': 'liminal-equilibrium.html',
-        'veiled-memories': 'veiled-memories.html',
-        'echoes-of-dawn': 'echoes-of-dawn.html',
-        'quiet-horizon': 'quiet-horizon.html',
-        'still-waters': 'still-waters.html',
-        'amber-drift': 'amber-drift.html',
-        'velvet-silence': 'velvet-silence.html',
-        'midnight-bloom': 'midnight-bloom.html',
-        'earth-harmony': 'earth-harmony.html',
-        'ivory-harmony': 'ivory-harmony.html',
-    };
-
     const fallbackPaintings = [
         {
             title: 'Golden Horizon',
@@ -262,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
             status: 'available',
             image: 'images/paintings/abstract-2-canvas.png',
             altText: 'Golden Horizon original abstract painting by Farhad',
-            description: 'Golden Horizon is a luminous abstract composition layered with rich texture, warm metallic tones, and an expansive sense of movement.',
+            description: 'Golden Horizon is a luminous abstract composition layered with rich texture, warm metallic tones, and an expansive sense of movement. It is designed to bring elegance, depth, and quiet presence into contemporary interiors.',
             featured: true,
             year: '2026',
         },
@@ -275,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             status: 'available',
             image: 'images/paintings/liminal-equilibrium.png',
             altText: 'Liminal Equilibrium original abstract painting by Farhad',
-            description: 'Liminal Equilibrium explores stillness and transition through layered movement and warm contrast.',
+            description: 'Liminal Equilibrium is an original abstract oil painting on canvas by Farhad for Kabul Art, designed to bring warmth, depth, and calm to modern interiors.',
             featured: true,
             year: '2024',
         },
@@ -288,36 +348,112 @@ document.addEventListener('DOMContentLoaded', () => {
             status: 'available',
             image: 'images/paintings/still-waters.png',
             altText: 'Veiled Memories original abstract painting by Farhad',
-            description: 'Veiled Memories brings together layered surfaces, softness, and quiet depth.',
+            description: 'Veiled Memories is an original abstract mixed media painting by Farhad for Kabul Art, layered with translucent forms and atmospheric depth.',
             featured: true,
+            year: '2024',
+        },
+        {
+            title: 'Echoes of Dawn',
+            slug: 'echoes-of-dawn',
+            medium: 'Oil on canvas',
+            dimensions: '20 × 24 in',
+            price: 1050,
+            status: 'available',
+            image: 'images/paintings/liminal-equilibrium.png',
+            altText: 'Echoes of Dawn original abstract oil painting on canvas by Kabul Art',
+            description: 'Echoes of Dawn is an original abstract oil painting on canvas by Farhad for Kabul Art, with soft luminous forms and contemplative depth.',
+            year: '2024',
+        },
+        {
+            title: 'Quiet Horizon',
+            slug: 'quiet-horizon',
+            medium: 'Acrylic on canvas',
+            dimensions: '18 × 24 in',
+            price: 900,
+            status: 'available',
+            image: 'images/paintings/still-waters.png',
+            altText: 'Quiet Horizon original abstract acrylic painting on canvas by Kabul Art',
+            description: 'Quiet Horizon is an original abstract acrylic painting on canvas by Farhad for Kabul Art, designed to bring calm, balance, and elegance to modern interiors.',
+            year: '2024',
+        },
+        {
+            title: 'Still Waters',
+            slug: 'still-waters',
+            medium: 'Mixed media',
+            dimensions: '16 × 20 in',
+            price: 860,
+            status: 'available',
+            image: 'images/paintings/abstract-2-canvas.png',
+            altText: 'Still Waters original abstract mixed media painting by Kabul Art',
+            description: 'Still Waters is an original abstract mixed media painting by Farhad for Kabul Art, with reflective layers and quiet depth for contemporary interiors.',
+            year: '2024',
+        },
+        {
+            title: 'Amber Drift',
+            slug: 'amber-drift',
+            medium: 'Acrylic on canvas',
+            dimensions: '40 × 30 in',
+            price: 2900,
+            status: 'available',
+            image: 'images/paintings/abstract-2-canvas.png',
+            altText: 'Amber Drift original abstract acrylic painting on canvas by Kabul Art',
+            description: 'Amber Drift is an original abstract acrylic painting on canvas by Farhad for Kabul Art, featuring warm golden tones and luminous movement.',
+            year: '2024',
+        },
+        {
+            title: 'Velvet Silence',
+            slug: 'velvet-silence',
+            medium: 'Oil on canvas',
+            dimensions: '28 × 22 in',
+            price: 2100,
+            status: 'available',
+            image: 'images/paintings/liminal-equilibrium.png',
+            altText: 'Velvet Silence original abstract oil painting on canvas by Kabul Art',
+            description: 'Velvet Silence is an original abstract oil painting on canvas by Farhad for Kabul Art, with rich layered tones, stillness, and depth for modern interiors.',
+            year: '2024',
+        },
+        {
+            title: 'Midnight Bloom',
+            slug: 'midnight-bloom',
+            medium: 'Mixed media',
+            dimensions: '34 × 28 in',
+            price: 2650,
+            status: 'available',
+            image: 'images/paintings/still-waters.png',
+            altText: 'Midnight Bloom original abstract mixed media painting by Kabul Art',
+            description: 'Midnight Bloom is an original abstract mixed media painting by Farhad for Kabul Art, with layered texture, shadowed forms, and quiet dramatic depth.',
             year: '2024',
         },
         {
             title: 'Earth & Harmony',
             slug: 'earth-harmony',
-            medium: 'textured acrylic on stretched canvas',
+            medium: 'Original acrylic on stretched canvas with hand-applied raised texture',
             dimensions: '2 canvases; each 24 × 30 in; set 48 × 30 in (excluding spacing)',
             price: 549,
             status: 'available',
             image: 'images/optimized/earth-harmony-set-1536.webp',
             altText: 'Earth & Harmony pair of raised-texture abstract canvases in cream and warm brown',
-            description: 'A set of two unframed stretched canvases in original acrylic with hand-applied raised texture.',
+            description: 'A set of two unframed stretched canvases in original acrylic with hand-applied raised texture. Each canvas measures 24 × 30 inches (61 × 76.2 cm); the pair measures 48 × 30 inches excluding spacing.',
             featured: true,
         },
         {
             title: 'Ivory Harmony',
             slug: 'ivory-harmony',
-            medium: 'textured acrylic on stretched canvas',
+            medium: 'Original acrylic on stretched canvas with hand-applied raised 3D texture',
             dimensions: '30 × 40 cm (approximately 12 × 16 in)',
             price: 129,
             status: 'available',
             image: 'images/optimized/ivory-harmony-1086.webp',
             altText: 'Ivory Harmony unframed black and off-white abstract canvas with raised curved texture',
-            description: 'An unframed stretched canvas in original acrylic with hand-applied raised 3D texture.',
+            description: 'An unframed black and off-white abstract canvas in original acrylic on stretched canvas with hand-applied raised 3D texture. Dimensions are 30 × 40 cm (approximately 12 × 16 inches).',
             featured: true,
             year: '2026',
         },
     ];
+
+    const artworkPageMap = Object.fromEntries(
+        fallbackPaintings.map(({ slug }) => [slug, `${slug}.html`]),
+    );
 
     const defaultPublicSettings = {
         hero_title: defaultContent.heroTitle,
@@ -420,7 +556,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const formatMediumLabel = (medium = '') => {
-        return medium ? `Original ${medium}` : 'Original artwork';
+        if (!medium) return 'Original artwork';
+        return /^original\b/i.test(medium) ? medium : `Original ${medium}`;
     };
 
     const getArtworkPageHref = (slug = '') => artworkPageMap[slug] || 'index.html#gallery';
@@ -480,42 +617,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadAdminSettings();
 
-    // Sample Paintings Data - Add all your paintings here
-    const paintings = [
-        {
-            title: 'Golden Horizon',
-            medium: 'acrylic',
-            size: '48 × 36 in',
-            price: 2800,
-            status: 'available',
-            image: 'images/paintings/abstract-2-canvas.png',
-            alt: 'Golden Horizon',
-        },
-        {
-            title: 'Liminal Equilibrium',
-            medium: 'oil',
-            size: '16 × 20 in',
-            price: 2200,
-            status: 'available',
-            image: 'images/paintings/liminal-equilibrium.png',
-            alt: 'Liminal Equilibrium',
-        },
-        {
-            title: 'Veiled Memories',
-            medium: 'mixed',
-            size: '30 × 40 in',
-            price: 2600,
-            status: 'available',
-            image: 'images/paintings/still-waters.png',
-            alt: 'Veiled Memories',
-        },
-        // Add more paintings here...
-    ];
-
     const optimizedCardImages = {
         'golden-horizon': 'images/optimized/abstract-2-canvas-640.jpg',
         'liminal-equilibrium': 'images/optimized/liminal-equilibrium-640.jpg',
         'veiled-memories': 'images/optimized/still-waters-640.jpg',
+        'echoes-of-dawn': 'images/optimized/liminal-equilibrium-640.jpg',
+        'quiet-horizon': 'images/optimized/still-waters-640.jpg',
+        'still-waters': 'images/optimized/abstract-2-canvas-640.jpg',
+        'amber-drift': 'images/optimized/abstract-2-canvas-640.jpg',
+        'velvet-silence': 'images/optimized/liminal-equilibrium-640.jpg',
+        'midnight-bloom': 'images/optimized/still-waters-640.jpg',
         'earth-harmony': 'images/optimized/earth-harmony-set-480.webp',
         'ivory-harmony': 'images/optimized/ivory-harmony-360.webp',
     };
@@ -528,29 +639,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const getResponsiveCardImageAttributes = (slug) => {
         const srcset = responsiveCardImageSets[slug];
         return srcset ? `srcset="${srcset}" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 33vw"` : '';
-    };
-
-    // Render function
-    const renderGallery = (filteredPaintings) => {
-        if (!galleryGrid) return;
-        galleryGrid.innerHTML = '';
-
-        filteredPaintings.forEach((painting) => {
-            const cardHTML = `
-                <article class="project-card reveal" data-medium="${painting.medium}" data-status="${painting.status}" data-title="${painting.title}" data-image="${painting.image}" data-size="${painting.size}" data-price="$${painting.price.toLocaleString()}">
-                    <img class="project-image" src="${painting.cardImage || optimizedCardImages[createSlugFromTitle(painting.title)] || painting.image}" data-lightbox-src="${painting.image}" alt="${painting.alt}" loading="lazy" decoding="async">
-                    <div class="project-info">
-                        <h3>${painting.title}</h3>
-                        <p class="medium">Original ${painting.medium.charAt(0).toUpperCase() + painting.medium.slice(1)} on Canvas</p>
-                        <p class="size">${painting.size}</p>
-                        <p class="status">${painting.status === 'available' ? 'Available' : 'Sold'}</p>
-                        <p class="price"><strong>$${painting.price.toLocaleString()}</strong></p>
-                        <button class="button small-button add-to-cart" type="button" data-title="${painting.title}" data-price="${painting.price}" data-image="${painting.image}">Add to Cart</button>
-                    </div>
-                </article>
-            `;
-            galleryGrid.insertAdjacentHTML('beforeend', cardHTML);
-        });
     };
 
     // Filter Logic
@@ -773,7 +861,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const collectionGrid = document.querySelector('.featured-collection-grid');
         if (!collectionGrid || !items.length) return;
 
-        collectionGrid.innerHTML = items.slice(0, 9).map((item) => `
+        collectionGrid.innerHTML = items.map((item) => `
             <article class="collection-card">
               <img src="${item.cardImage || item.image}" ${getResponsiveCardImageAttributes(item.slug)} alt="${item.alt}" loading="lazy" decoding="async">
               <div class="collection-card-body">
@@ -794,7 +882,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderHomepageFeature = (item) => {
         if (!item) return;
 
-        const featureCard = document.querySelector('.painting-detail-section .painting-detail-card');
+        const featureCard = document.querySelector('#homepage-featured-artwork .painting-detail-card');
         if (!featureCard) return;
 
         const image = featureCard.querySelector('.painting-detail-image');
@@ -816,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (metaRows[4]) metaRows[4].textContent = item.status === 'sold' ? 'Sold' : item.status === 'reserved' ? 'Reserved' : 'Available';
         if (actionLink) actionLink.href = getArtworkPageHref(item.slug);
         if (buyLink) {
-            buyLink.href = getArtworkPageHref(item.slug);
+            buyLink.href = '/#contact';
             buyLink.textContent = 'Buy Now';
         }
     };
