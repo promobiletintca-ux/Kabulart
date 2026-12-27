@@ -35,6 +35,7 @@ html {
     --safe-area-bottom: env(safe-area-inset-bottom, 0px);
     --safe-area-left: env(safe-area-inset-left, 0px);
     --mobile-nav-z: 2100;
+    --modal-z: 2200;
     --sticky-purchase-height: 88px;
 }
 
@@ -647,6 +648,25 @@ main {
     margin-top: 0.5rem;
 }
 
+.not-found-section {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--header-height));
+}
+
+.not-found-content {
+    max-width: 720px;
+    margin-bottom: 0;
+}
+
+.not-found-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
 /* About */
 .about-grid {
     display: grid;
@@ -949,7 +969,7 @@ main {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.92);
-    z-index: 2000;
+    z-index: var(--modal-z);
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -974,7 +994,7 @@ main {
     color: #fff;
     font-size: 42px;
     cursor: pointer;
-    z-index: 2001;
+    z-index: calc(var(--modal-z) + 1);
     line-height: 1;
 }
 
@@ -1459,7 +1479,7 @@ main {
     align-items: center;
     justify-content: center;
     padding: 1.25rem;
-    z-index: 1400;
+    z-index: var(--modal-z);
 }
 
 .artwork-viewer-modal.active {
@@ -2170,7 +2190,7 @@ main > .section:not(.hero),
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 1999;
+    z-index: var(--modal-z);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -2341,6 +2361,10 @@ main > .section:not(.hero),
     display: flex;
     flex-direction: column;
     gap: 2rem;
+}
+
+.checkout-form[hidden] {
+    display: none;
 }
 
 .form-section {
@@ -2711,7 +2735,7 @@ main > .section:not(.hero),
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.95);
-    z-index: 2000;
+    z-index: var(--modal-z);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2744,7 +2768,7 @@ main > .section:not(.hero),
     cursor: pointer;
     font-size: 1.5rem;
     transition: all 0.2s ease;
-    z-index: 2001;
+    z-index: calc(var(--modal-z) + 1);
 }
 
 .modal-close:hover {
@@ -3587,7 +3611,7 @@ main > .section:not(.hero),
     }
 
     .site-header {
-        z-index: 1500;
+        z-index: calc(var(--mobile-nav-z) + 2);
     }
 
     .navbar {

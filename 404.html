@@ -1,18 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page not found | Kabul Art</title>
-  <script>
-    const segments = window.location.pathname.split("/").filter(Boolean);
-    const siteRoot = window.location.hostname.endsWith(".github.io") && segments.length
-      ? `/${segments[0]}/`
-      : "/";
-    window.location.replace(siteRoot);
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#111111">
+  <title>Page Not Found | Kabul Art</title>
+  <link rel="icon" href="/images/optimized/logo-320.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <p>This page could not be found. <a href="/">Go to Kabul Art home</a>.</p>
+  <header class="site-header">
+    <nav class="navbar" aria-label="Primary navigation">
+      <a class="logo" href="/" aria-label="Kabul Art home">
+        <img class="logo-image" src="/images/optimized/logo-320.png" alt="Kabul Art">
+      </a>
+      <div class="nav-actions">
+        <a class="button secondary-button" href="/">Home</a>
+        <a class="button primary-button" href="/#gallery">Browse artworks</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main-content">
+    <section class="section not-found-section" aria-labelledby="not-found-title">
+      <div class="section-heading not-found-content">
+        <p class="eyebrow">404 — Page not found</p>
+        <h1 id="not-found-title">We couldn't find that page</h1>
+        <p>The page may have moved or the address may be incorrect. Explore the collection or return to Kabul Art's home page.</p>
+        <div class="not-found-actions">
+          <a class="button primary-button" href="/#gallery">Browse artworks</a>
+          <a class="button secondary-button" href="/">Return home</a>
+        </div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

@@ -28,20 +28,6 @@ const STAGE_PREFIX = '.dist-build-stage-';
 const BACKUP_PREFIX = '.dist-build-backup-';
 const CANONICAL_ORIGIN = 'https://kabulart.ca';
 
-const EXPECTED_ARTWORK_SLUGS = [
-  'golden-horizon',
-  'liminal-equilibrium',
-  'veiled-memories',
-  'echoes-of-dawn',
-  'quiet-horizon',
-  'still-waters',
-  'amber-drift',
-  'velvet-silence',
-  'midnight-bloom',
-  'earth-harmony',
-  'ivory-harmony',
-];
-
 const NON_ARTWORK_PAGES = [
   'index.html',
   'checkout.html',
@@ -50,52 +36,17 @@ const NON_ARTWORK_PAGES = [
   'privacy-policy.html',
   'terms.html',
 ];
-const ARTWORK_PAGE_FILES = EXPECTED_ARTWORK_SLUGS.map((slug) => `${slug}.html`);
-const PUBLIC_PAGES = [...NON_ARTWORK_PAGES, ...ARTWORK_PAGE_FILES];
-
-const PUBLIC_ASSETS = [
-  'images/Logo/logo.png',
-  'images/optimized/abstract-2-canvas-640.jpg',
-  'images/optimized/earth-harmony-left-1086.webp',
-  'images/optimized/earth-harmony-left-240.webp',
-  'images/optimized/earth-harmony-left-360.webp',
-  'images/optimized/earth-harmony-left-640.webp',
-  'images/optimized/earth-harmony-left-960.webp',
-  'images/optimized/earth-harmony-right-1086.webp',
-  'images/optimized/earth-harmony-right-240.webp',
-  'images/optimized/earth-harmony-right-360.webp',
-  'images/optimized/earth-harmony-right-640.webp',
-  'images/optimized/earth-harmony-right-960.webp',
-  'images/optimized/earth-harmony-set-1200.webp',
-  'images/optimized/earth-harmony-set-1536.webp',
-  'images/optimized/earth-harmony-set-480.webp',
-  'images/optimized/earth-harmony-set-800.webp',
-  'images/optimized/golden-horizon-detail-1-240.jpg',
-  'images/optimized/golden-horizon-detail-2-240.jpg',
-  'images/optimized/golden-veil-1440.jpg',
-  'images/optimized/ivory-harmony-1086.webp',
-  'images/optimized/ivory-harmony-240.webp',
-  'images/optimized/ivory-harmony-360.webp',
-  'images/optimized/ivory-harmony-640.webp',
-  'images/optimized/ivory-harmony-960.webp',
-  'images/optimized/liminal-equilibrium-640.jpg',
-  'images/optimized/logo-320.png',
-  'images/optimized/still-waters-640.jpg',
-  'images/paintings/abstract-2-canvas.png',
-  'images/paintings/amber-drift.png',
-  'images/paintings/amber-drifts.png',
-  'images/paintings/earth-harmony-left.webp',
-  'images/paintings/earth-harmony-right.webp',
-  'images/paintings/earth-harmony-set.webp.png',
-  'images/paintings/golden-horizon 1.png',
-  'images/paintings/golden-horizon 2.png',
-  'images/paintings/golden-horizon.png',
-  'images/paintings/golden-veil.png',
-  'images/paintings/ivory-harmony.webp',
-  'images/paintings/liminal-equilibrium.png',
-  'images/paintings/still-waters.png',
-];
-
+const PUBLIC_IMAGE_DIRECTORIES = ['images/Logo', 'images/optimized', 'images/paintings'];
+const PUBLIC_IMAGE_EXTENSIONS = new Set([
+  '.avif',
+  '.gif',
+  '.ico',
+  '.jpeg',
+  '.jpg',
+  '.png',
+  '.svg',
+  '.webp',
+]);
 const PUBLIC_SUPPORT_FILES = [
   'styles.css',
   'script.js',
@@ -103,6 +54,10 @@ const PUBLIC_SUPPORT_FILES = [
   'robots.txt',
   '_redirects',
 ];
+const ARTWORK_PAGE_FILES = discoverArtworkPageFiles();
+const EXPECTED_ARTWORK_SLUGS = ARTWORK_PAGE_FILES.map((file) => file.slice(0, -5));
+const PUBLIC_PAGES = [...NON_ARTWORK_PAGES, ...ARTWORK_PAGE_FILES];
+const PUBLIC_ASSETS = discoverPublicAssets();
 const PUBLIC_FILES = [
   ...PUBLIC_PAGES,
   ...PUBLIC_SUPPORT_FILES,
@@ -122,7 +77,9 @@ const EXPECTED_SITEMAP_URLS = [
 const HTML_REFERENCE_PATTERN =
   /\b(src|href|poster|srcset|data-image|data-main-image|data-lightbox-src|data-gallery-src)\s*=\s*(["'])(.*?)\2/gi;
 const LOCAL_REFERENCE_EXTENSIONS = new Set([
+  '.avif',
   '.css',
+  '.gif',
   '.html',
   '.ico',
   '.jpeg',
@@ -199,6 +156,106 @@ function assertSafeSourceFile(relativePath) {
     fail(`Public source resolves outside the repository: ${relativePath}`);
   }
   return currentPath;
+}
+
+function discoverArtworkPageFiles() {
+  const pages = [];
+  for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
+    if (!entry.name.endsWith('.html')) continue;
+    if (entry.isSymbolicLink()) {
+      fail(`Symbolic links are not allowed for HTML sources: ${entry.name}`);
+    }
+    if (!entry.isFile()) continue;
+
+    const html = readFileSync(join(ROOT, entry.name), 'utf8');
+    const bodyAttributes = html.match(/<body\b([^>]*)>/i)?.[1] || '';
+    const slug = bodyAttributes.match(/\bdata-artwork-slug\s*=\s*(["'])(.*?)\1/i)?.[2];
+    const jsonLdScripts = [...html.matchAll(
+      /<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script\s*>/gi,
+    )];
+    const schemaRecords = [];
+    for (const [, , source] of jsonLdScripts) {
+      try {
+        const parsed = JSON.parse(source);
+        schemaRecords.push(...(Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed]));
+      } catch (error) {
+        fail(`Invalid JSON-LD in ${entry.name}: ${error.message}`);
+      }
+    }
+    const artworkSchema = schemaRecords.find((record) => {
+      const types = Array.isArray(record?.['@type']) ? record['@type'] : [record?.['@type']];
+      return types.includes('Product') && types.includes('VisualArtwork');
+    });
+
+    if (!slug) {
+      if (artworkSchema) {
+        fail(`Artwork structured data is missing data-artwork-slug: ${entry.name}`);
+      }
+      continue;
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || entry.name !== `${slug}.html`) {
+      fail(`Artwork slug must match its lowercase HTML filename: ${entry.name} (${slug})`);
+    }
+    if (!artworkSchema) {
+      fail(`Artwork page is missing Product/VisualArtwork structured data: ${entry.name}`);
+    }
+
+    const canonicalTag = [...html.matchAll(/<link\b[^>]*>/gi)]
+      .map(([tag]) => tag)
+      .find((tag) => /\brel\s*=\s*(["'])canonical\1/i.test(tag));
+    const canonical = canonicalTag?.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2];
+    if (canonical !== `${CANONICAL_ORIGIN}/${entry.name}` || artworkSchema.url !== canonical) {
+      fail(`Artwork canonical and structured-data URLs must match ${entry.name}.`);
+    }
+    const offer = Array.isArray(artworkSchema.offers)
+      ? artworkSchema.offers[0]
+      : artworkSchema.offers;
+    if (
+      !artworkSchema.name ||
+      !artworkSchema.description ||
+      !artworkSchema.image ||
+      !offer ||
+      !Number.isFinite(Number(offer.price)) ||
+      Number(offer.price) <= 0 ||
+      offer.priceCurrency !== 'CAD' ||
+      !offer.availability
+    ) {
+      fail(`Artwork page has incomplete structured product data: ${entry.name}`);
+    }
+    pages.push(entry.name);
+  }
+  if (pages.length === 0) fail('No public artwork pages were discovered.');
+  return pages.sort();
+}
+
+function discoverPublicAssets() {
+  const assets = [];
+  const visit = (directory) => {
+    const directoryPath = join(ROOT, ...directory.split('/'));
+    assertDirectory(directoryPath, `Public image directory ${directory}`);
+    for (const entry of readdirSync(directoryPath, { withFileTypes: true })) {
+      const relativePath = `${directory}/${entry.name}`;
+      const fullPath = join(directoryPath, entry.name);
+      const stat = lstatSync(fullPath);
+      if (stat.isSymbolicLink()) {
+        fail(`Symbolic links are not allowed in public image assets: ${relativePath}`);
+      }
+      if (stat.isDirectory()) {
+        visit(relativePath);
+      } else if (stat.isFile()) {
+        const extension = entry.name.slice(entry.name.lastIndexOf('.')).toLowerCase();
+        if (!PUBLIC_IMAGE_EXTENSIONS.has(extension)) {
+          fail(`Unsupported file in public image directory: ${relativePath}`);
+        }
+        assets.push(relativePath);
+      } else {
+        fail(`Unexpected non-file public image asset: ${relativePath}`);
+      }
+    }
+  };
+
+  for (const directory of PUBLIC_IMAGE_DIRECTORIES) visit(directory);
+  return assets.sort();
 }
 
 function hash(bytes) {
@@ -383,7 +440,7 @@ function validateSourceReferences(sourceBytes) {
 
   const javascript = sourceBytes.get('script.js').toString('utf8');
   const imagePathPattern =
-    /\/?images\/[a-z0-9_.%/ -]+\.(?:png|jpe?g|webp|svg|ico)(?:[?#][^\s"'`<>]*)?/gi;
+    /\/?images\/[a-z0-9_.%/ -]+\.(?:avif|gif|png|jpe?g|webp|svg|ico)(?:[?#][^\s"'`<>]*)?/gi;
   for (const match of javascript.matchAll(imagePathPattern)) {
     addLocalReference(references, match[0], 'script.js');
   }
