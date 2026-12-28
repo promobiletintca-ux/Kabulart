@@ -9,6 +9,7 @@ import {
   readdirSync,
   realpathSync,
   renameSync,
+  rmSync,
   rmdirSync,
   unlinkSync,
   writeFileSync,
@@ -26,6 +27,7 @@ const OWNER_ID = 'kabul-art-static-output-v1';
 const JOURNAL_OWNER_ID = 'kabul-art-static-promotion-v1';
 const STAGE_PREFIX = '.dist-build-stage-';
 const BACKUP_PREFIX = '.dist-build-backup-';
+const NETLIFY_WORKSPACE = '/opt/build/repo';
 const CANONICAL_ORIGIN = 'https://kabulart.ca';
 
 const NON_ARTWORK_PAGES = [
@@ -550,6 +552,30 @@ function validateSitemap(xml) {
   };
 }
 
+// Netlify restores the previous deploy's publish directory into its build
+// workspace without the ownership manifest, and adds its own files to it. That
+// output is disposable, so hosted builds start clean. Some hosted builds run
+// through the Netlify CLI, which sets NETLIFY_LOCAL just as it does on a
+// developer's machine, so the workspace path identifies those. Local builds
+// keep the ownership checks.
+function clearHostedBuildLeftovers() {
+  const isHosted =
+    ROOT === NETLIFY_WORKSPACE ||
+    (process.env.NETLIFY === 'true' && !process.env.NETLIFY_LOCAL);
+  if (!isHosted) return;
+  const leftovers = readdirSync(ROOT).filter(
+    (name) => name.startsWith(STAGE_PREFIX) || name.startsWith(BACKUP_PREFIX),
+  );
+  for (const path of [
+    DIST,
+    OWNER_MANIFEST,
+    JOURNAL_FILE,
+    ...leftovers.map((name) => join(ROOT, name)),
+  ]) {
+    rmSync(path, { recursive: true, force: true });
+  }
+}
+
 function readCurrentOwnedBuild() {
   const manifest = readManifestAt(OWNER_MANIFEST, true);
   const distExists = existsSync(DIST);
@@ -1060,6 +1086,7 @@ function main() {
   const startedAt = process.hrtime.bigint();
   const lock = acquireBuildLock();
   try {
+    clearHostedBuildLeftovers();
     recoverInterruptedBuild();
     const { sourceBytes, sitemap } = validateSourceSet();
     const previousManifest = readCurrentOwnedBuild();
