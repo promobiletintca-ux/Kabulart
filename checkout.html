@@ -252,7 +252,12 @@
   <script src="script.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const cart = JSON.parse(localStorage.getItem('kabulart_cart') || '[]');
+      const savedCart = localStorage.getItem('kabulart_cart') || localStorage.getItem('cart-items') || '[]';
+      const cart = window.normalizeKabulArtCart(JSON.parse(savedCart));
+      if (cart.length) {
+        localStorage.setItem('kabulart_cart', JSON.stringify(cart));
+        localStorage.removeItem('cart-items');
+      }
       const itemsNode = document.getElementById('checkout-items');
       const subtotalNode = document.getElementById('checkout-subtotal');
       const totalNode = document.getElementById('checkout-total');

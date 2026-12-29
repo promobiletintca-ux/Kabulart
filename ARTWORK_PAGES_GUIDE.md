@@ -21,8 +21,8 @@ Replace these placeholders with your artwork data:
 | `[ARTWORK_ID]` | `liminal-equilibrium` | Unique identifier, used in URLs and cart |
 | `[MEDIUM]` | `Oil on Canvas` | Painting medium |
 | `[SIZE]` | `36 × 24 in` | Dimensions |
-| `[PRICE]` | `$2,200` | Display price |
-| `[PRICE_NUMBER]` | `2200` | Numeric price (no $ or commas) |
+| `[PRICE]` | `$399` | Display price |
+| `[PRICE_NUMBER]` | `399` | Numeric price (no $ or commas) |
 | `[YEAR]` | `2024` | Year created |
 | `[IMAGE_PATH]` | `images/paintings/Abstract Paint.heic` | Path to main image |
 | `[DESCRIPTION]` | `A fluid composition...` | Meta description |
@@ -30,7 +30,7 @@ Replace these placeholders with your artwork data:
 | `[STORY_PARAGRAPH_2]` | Long text... | More story details |
 | `[RELATED_1_TITLE]` | `Golden Horizon` | First related artwork title |
 | `[RELATED_1_MEDIUM]` | `Acrylic on Canvas` | Related artwork medium |
-| `[RELATED_1_PRICE]` | `$2,800` | Related artwork price |
+| `[RELATED_1_PRICE]` | `$949` | Related artwork price |
 | `[RELATED_1_IMAGE]` | `images/paintings/Abstract 2 Canvas.HEIC` | Related artwork image |
 | `[RELATED_1_URL]` | `golden-horizon.html` | Link to related page |
 | `[RELATED_2_*]` | (same as above) | Second related artwork |
@@ -44,7 +44,7 @@ Replace these placeholders with your artwork data:
 Title: Liminal Equilibrium
 Medium: Oil on Canvas
 Size: 36 × 24 in
-Price: $2,200
+Price: $399
 Image: images/paintings/Abstract Paint.heic
 ```
 
@@ -53,8 +53,8 @@ Image: images/paintings/Abstract Paint.heic
 2. `[ARTWORK_ID]` → `liminal-equilibrium`
 3. `[MEDIUM]` → `Oil on Canvas`
 4. `[SIZE]` → `36 × 24 in`
-5. `[PRICE]` → `$2,200`
-6. `[PRICE_NUMBER]` → `2200`
+5. `[PRICE]` → `$399`
+6. `[PRICE_NUMBER]` → `399`
 7. `[YEAR]` → `2024` (or current year)
 8. `[IMAGE_PATH]` → `images/paintings/Abstract Paint.heic`
 9. `[DESCRIPTION]` → Something like "A fluid composition of warm golds and shadowed layers..."
@@ -67,14 +67,14 @@ Image: images/paintings/Abstract Paint.heic
 
 Here are all the paintings that need pages:
 
-1. **Liminal Equilibrium** (Oil, 36×24", $2,200) - Abstract Paint.heic
-2. **Veiled Memories** (Mixed Media, 30×40", $2,600) - Abstract Paint 2.heic
-3. **Echoes of Dawn** (Oil, 20×24", $1,050) - Abstract Paint.heic
-4. **Quiet Horizon** (Acrylic, 18×24", $900) - Abstract Paint 2.heic
-5. **Still Waters** (Mixed Media, 16×20", $860) - Abstract 2 Canvas.HEIC
-6. **Amber Drift** (Acrylic, 40×30", $2,900) - Abstract 2 Canvas.HEIC
-7. **Velvet Silence** (Oil, 28×22", $2,100) - Abstract Paint.heic
-8. **Midnight Bloom** (Mixed Media, 34×28", $2,650) - Abstract Paint 2.heic
+1. **Liminal Equilibrium** (Oil, 36×24", $399) - Abstract Paint.heic
+2. **Veiled Memories** (Mixed Media, 30×40", $699) - Abstract Paint 2.heic
+3. **Echoes of Dawn** (Oil, 20×24", $449) - Abstract Paint.heic
+4. **Quiet Horizon** (Acrylic, 18×24", $329) - Abstract Paint 2.heic
+5. **Still Waters** (Mixed Media, 16×20", $299) - Abstract 2 Canvas.HEIC
+6. **Amber Drift** (Acrylic, 40×30", $699) - Abstract 2 Canvas.HEIC
+7. **Velvet Silence** (Oil, 28×22", $549) - Abstract Paint.heic
+8. **Midnight Bloom** (Mixed Media, 34×28", $599) - Abstract Paint 2.heic
 
 ---
 

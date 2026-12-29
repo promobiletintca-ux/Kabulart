@@ -1,3 +1,39 @@
+window.KABUL_ARTWORK_PRICES = Object.freeze({
+    'golden-horizon': 949,
+    'liminal-equilibrium': 399,
+    'veiled-memories': 699,
+    'echoes-of-dawn': 449,
+    'quiet-horizon': 329,
+    'still-waters': 299,
+    'amber-drift': 699,
+    'velvet-silence': 549,
+    'midnight-bloom': 599,
+    'earth-harmony': 549,
+    'ivory-harmony': 129,
+});
+
+window.normalizeKabulArtCart = (items) => {
+    if (!Array.isArray(items)) return [];
+    return items.map((item) => {
+        const title = String(item.title || 'Artwork');
+        const titleSlug = title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const savedId = String(item.id || titleSlug);
+        const id = window.KABUL_ARTWORK_PRICES[savedId] === undefined
+            && window.KABUL_ARTWORK_PRICES[titleSlug] !== undefined
+            ? titleSlug
+            : savedId;
+        const savedPrice = Number(String(item.price || 0).replace(/[^0-9.]/g, '')) || 0;
+        return {
+            id,
+            title,
+            price: window.KABUL_ARTWORK_PRICES[id] ?? savedPrice,
+            image: String(item.image || 'images/optimized/abstract-2-canvas-640.jpg'),
+            size: String(item.size || ''),
+            quantity: Math.max(1, Number(item.quantity) || 1),
+        };
+    });
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const rafThrottle = (callback) => {
         let scheduled = false;
@@ -318,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'golden-horizon',
             medium: 'Acrylic on Canvas',
             dimensions: '48 × 36 in',
-            price: 2800,
+            price: window.KABUL_ARTWORK_PRICES['golden-horizon'],
             status: 'available',
             image: 'images/paintings/abstract-2-canvas.png',
             altText: 'Golden Horizon original abstract painting by Farhad',
@@ -331,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'liminal-equilibrium',
             medium: 'Oil on Canvas',
             dimensions: '16 × 20 in',
-            price: 2200,
+            price: window.KABUL_ARTWORK_PRICES['liminal-equilibrium'],
             status: 'available',
             image: 'images/paintings/liminal-equilibrium.png',
             altText: 'Liminal Equilibrium original abstract painting by Farhad',
@@ -344,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'veiled-memories',
             medium: 'Mixed Media',
             dimensions: '30 × 40 in',
-            price: 2600,
+            price: window.KABUL_ARTWORK_PRICES['veiled-memories'],
             status: 'available',
             image: 'images/paintings/still-waters.png',
             altText: 'Veiled Memories original abstract painting by Farhad',
@@ -357,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'echoes-of-dawn',
             medium: 'Oil on canvas',
             dimensions: '20 × 24 in',
-            price: 1050,
+            price: window.KABUL_ARTWORK_PRICES['echoes-of-dawn'],
             status: 'available',
             image: 'images/paintings/liminal-equilibrium.png',
             altText: 'Echoes of Dawn original abstract oil painting on canvas by Kabul Art',
@@ -369,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'quiet-horizon',
             medium: 'Acrylic on canvas',
             dimensions: '18 × 24 in',
-            price: 900,
+            price: window.KABUL_ARTWORK_PRICES['quiet-horizon'],
             status: 'available',
             image: 'images/paintings/still-waters.png',
             altText: 'Quiet Horizon original abstract acrylic painting on canvas by Kabul Art',
@@ -381,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'still-waters',
             medium: 'Mixed media',
             dimensions: '16 × 20 in',
-            price: 860,
+            price: window.KABUL_ARTWORK_PRICES['still-waters'],
             status: 'available',
             image: 'images/paintings/abstract-2-canvas.png',
             altText: 'Still Waters original abstract mixed media painting by Kabul Art',
@@ -393,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'amber-drift',
             medium: 'Acrylic on canvas',
             dimensions: '40 × 30 in',
-            price: 2900,
+            price: window.KABUL_ARTWORK_PRICES['amber-drift'],
             status: 'available',
             image: 'images/paintings/abstract-2-canvas.png',
             altText: 'Amber Drift original abstract acrylic painting on canvas by Kabul Art',
@@ -405,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'velvet-silence',
             medium: 'Oil on canvas',
             dimensions: '28 × 22 in',
-            price: 2100,
+            price: window.KABUL_ARTWORK_PRICES['velvet-silence'],
             status: 'available',
             image: 'images/paintings/liminal-equilibrium.png',
             altText: 'Velvet Silence original abstract oil painting on canvas by Kabul Art',
@@ -417,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'midnight-bloom',
             medium: 'Mixed media',
             dimensions: '34 × 28 in',
-            price: 2650,
+            price: window.KABUL_ARTWORK_PRICES['midnight-bloom'],
             status: 'available',
             image: 'images/paintings/still-waters.png',
             altText: 'Midnight Bloom original abstract mixed media painting by Kabul Art',
@@ -429,7 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'earth-harmony',
             medium: 'Original acrylic on stretched canvas with hand-applied raised texture',
             dimensions: '2 canvases; each 24 × 30 in; set 48 × 30 in (excluding spacing)',
-            price: 549,
+            price: window.KABUL_ARTWORK_PRICES['earth-harmony'],
             status: 'available',
             image: 'images/optimized/earth-harmony-set-1536.webp',
             altText: 'Earth & Harmony pair of raised-texture abstract canvases in cream and warm brown',
@@ -441,7 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slug: 'ivory-harmony',
             medium: 'Original acrylic on stretched canvas with hand-applied raised 3D texture',
             dimensions: '30 × 40 cm (approximately 12 × 16 in)',
-            price: 129,
+            price: window.KABUL_ARTWORK_PRICES['ivory-harmony'],
             status: 'available',
             image: 'images/optimized/ivory-harmony-1086.webp',
             altText: 'Ivory Harmony unframed black and off-white abstract canvas with raised curved texture',
@@ -1710,14 +1746,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const stored = localStorage.getItem(CART_STORAGE_KEY);
             const legacy = stored ? JSON.parse(stored) : JSON.parse(localStorage.getItem('cart-items') || 'null');
             if (!Array.isArray(legacy)) return [];
-            return legacy.map((item) => ({
-                id: item.id || String(item.title || 'artwork').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
-                title: String(item.title || 'Artwork'),
-                price: Number(String(item.price || 0).replace(/[^0-9.]/g, '')) || 0,
-                image: String(item.image || 'images/optimized/abstract-2-canvas-640.jpg'),
-                size: String(item.size || ''),
-                quantity: Math.max(1, Number(item.quantity) || 1),
-            }));
+            return window.normalizeKabulArtCart(legacy);
         } catch {
             return [];
         }
