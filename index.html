@@ -6,7 +6,7 @@
 
     <!-- Basic SEO -->
     <title>Kabul Art | Original Abstract Paintings</title>
-    <meta name="description" content="Original abstract paintings by Kabul Art artist Farhad. Explore one-of-a-kind acrylic and oil artwork, commissions, CAD pricing, and worldwide shipping.">
+    <meta name="description" content="Explore original abstract paintings and custom commissions by Farhad at Kabul Art. Prices are in CAD; shipping options and costs are confirmed individually before purchase.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://kabulart.ca/">
 
@@ -36,12 +36,32 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "ArtGallery",
-      "name": "Kabul Art",
-      "url": "https://kabulart.ca",
-      "logo": "https://kabulart.ca/images/optimized/logo-320.png",
-      "image": "https://kabulart.ca/images/paintings/abstract-2-canvas.png",
-      "priceRange": "CAD $129–$949"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://kabulart.ca/#website",
+          "url": "https://kabulart.ca/",
+          "name": "Kabul Art",
+          "publisher": { "@id": "https://kabulart.ca/#organization" }
+        },
+        {
+          "@type": "ArtGallery",
+          "@id": "https://kabulart.ca/#organization",
+          "name": "Kabul Art",
+          "url": "https://kabulart.ca/",
+          "logo": "https://kabulart.ca/images/optimized/logo-320.png",
+          "image": "https://kabulart.ca/images/paintings/abstract-2-canvas.png",
+          "priceRange": "CAD $129–$949"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://kabulart.ca/#artist",
+          "name": "Farhad",
+          "jobTitle": "Fine Artist",
+          "url": "https://kabulart.ca/#about",
+          "worksFor": { "@id": "https://kabulart.ca/#organization" }
+        }
+      ]
     }
     </script>
 </head>
@@ -96,7 +116,7 @@
             </div>
             <div class="hero-highlight-card">
               <strong>02</strong>
-              <span>Private commissions with worldwide delivery</span>
+              <span>Private commissions with delivery quoted individually</span>
             </div>
           </div>
         </div>
@@ -111,7 +131,7 @@
           <article class="poster-card poster-two reveal">
             <p class="card-label">Featured</p>
             <p class="card-title">Available Now</p>
-            <p class="card-meta">Limited Edition</p>
+            <p class="card-meta">One-of-One Original</p>
             <a class="card-link" href="#gallery">View <span aria-hidden="true">→</span></a>
           </article>
           <article class="poster-card poster-three reveal">

@@ -970,17 +970,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (priceTag) priceTag.textContent = painting.price;
         if (description && painting.description) description.textContent = painting.description;
 
+        const previewImage = thumbButton?.dataset.preview || painting.image;
+        const previewSrcset = thumbButton?.dataset.previewSrcset;
         [mainImage, modalImage].forEach((imageNode) => {
             if (!imageNode) return;
-            imageNode.src = painting.image;
+            imageNode.src = previewImage;
             imageNode.alt = painting.alt;
         });
+        if (mainImage && previewSrcset) {
+            mainImage.srcset = previewSrcset;
+            mainImage.sizes = '(max-width: 700px) 90vw, (max-width: 1200px) 50vw, 600px';
+        }
 
         if (thumbButton) {
             thumbButton.dataset.image = painting.image;
             thumbButton.dataset.alt = painting.alt;
             const thumbImage = thumbButton.querySelector('img');
-            if (thumbImage) thumbImage.src = painting.image;
+            if (thumbImage) thumbImage.src = previewImage;
         }
 
         if (availabilityBadge) {
@@ -1499,9 +1505,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 gallery.classList.add('is-switching');
 
-                mainImage.src = src;
+                const previewSrc = activeButton?.dataset.preview || src;
+                const previewSrcset = activeButton?.dataset.previewSrcset;
+                if (previewSrcset) {
+                    mainImage.srcset = previewSrcset;
+                    mainImage.sizes = '(max-width: 700px) 90vw, (max-width: 1200px) 50vw, 600px';
+                } else {
+                    mainImage.removeAttribute('srcset');
+                }
+                mainImage.src = previewSrc;
                 mainImage.alt = alt;
-                modalImage.src = src;
+                modalImage.removeAttribute('srcset');
+                modalImage.dataset.fullSrc = src;
+                modalImage.src = previewSrc;
                 modalImage.alt = alt;
 
                 mainSurface?.reset();
@@ -1519,6 +1535,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const openModal = () => {
                 const activeElement = document.activeElement;
                 modalOpener = activeElement instanceof HTMLElement && activeElement !== document.body ? activeElement : mainStage;
+                modalImage.src = modalImage.dataset.fullSrc || mainImage.src;
                 modal.classList.add('active');
                 modal.setAttribute('aria-hidden', 'false');
                 modalCloseButton?.focus();
@@ -1759,6 +1776,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartItemsContainer = document.getElementById('cart-items');
     const cartCountNodes = document.querySelectorAll('#cart-count');
     const cartCheckout = document.getElementById('cart-checkout');
+    let cartOpener = null;
     const formatCAD = (value) => `$${(Number(value) || 0).toLocaleString('en-CA')} CAD`;
     const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -1809,18 +1827,36 @@ document.addEventListener('DOMContentLoaded', () => {
     window.updateCart = updateCart;
     window.removeFromCart = removeFromCart;
     const openCart = () => {
+        if (!cartSidebar?.classList.contains('open')) {
+            const activeElement = document.activeElement;
+            cartOpener = activeElement instanceof HTMLElement && activeElement !== document.body && !cartSidebar?.contains(activeElement)
+                ? activeElement
+                : cartTrigger;
+        }
         cartSidebar?.classList.add('open');
         cartOverlay?.classList.add('active');
         cartSidebar?.setAttribute('aria-hidden', 'false');
         cartOverlay?.setAttribute('aria-hidden', 'false');
         lockScroll('cart');
+        cartClose?.focus({ preventScroll: true });
+        window.setTimeout(() => {
+            if (cartSidebar?.classList.contains('open')) cartClose?.focus({ preventScroll: true });
+        }, 50);
     };
     const closeCart = () => {
+        if (!cartSidebar?.classList.contains('open')) return;
+        const returnTarget = cartOpener?.isConnected ? cartOpener : cartTrigger;
+        cartOpener = null;
         cartSidebar?.classList.remove('open');
         cartOverlay?.classList.remove('active');
-        cartSidebar?.setAttribute('aria-hidden', 'true');
+        returnTarget?.focus({ preventScroll: true });
         cartOverlay?.setAttribute('aria-hidden', 'true');
         unlockScroll('cart');
+        window.setTimeout(() => {
+            if (cartSidebar?.classList.contains('open')) return;
+            returnTarget?.focus({ preventScroll: true });
+            cartSidebar?.setAttribute('aria-hidden', 'true');
+        }, 50);
     };
     cartTrigger?.addEventListener('click', (event) => { event.preventDefault(); openCart(); });
     cartClose?.addEventListener('click', closeCart);
@@ -1846,8 +1882,33 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pageshow', () => { cart = readCart(); updateCart(); });
     updateCart();
     if (cart.length) saveCart();
+    document.addEventListener('focusin', (event) => {
+        if (cartSidebar?.classList.contains('open') && event.target instanceof Node && !cartSidebar.contains(event.target)) {
+            cartClose?.focus({ preventScroll: true });
+        }
+    });
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && cartSidebar?.classList.contains('open')) closeCart();
+        if (!cartSidebar?.classList.contains('open')) return;
+        if (event.key === 'Escape') {
+            closeCart();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+
+        const focusableElements = Array.from(cartSidebar.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+            .filter((element) => element.getClientRects().length > 0);
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (!firstElement || !lastElement) {
+            event.preventDefault();
+            cartClose?.focus();
+        } else if (event.shiftKey && (document.activeElement === firstElement || !cartSidebar.contains(document.activeElement))) {
+            event.preventDefault();
+            lastElement.focus();
+        } else if (!event.shiftKey && (document.activeElement === lastElement || !cartSidebar.contains(document.activeElement))) {
+            event.preventDefault();
+            firstElement.focus();
+        }
     });
 
     // ===== CONTACT FORM AUTO-FILL (from checkout) =====

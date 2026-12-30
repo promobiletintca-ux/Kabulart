@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -38,29 +38,129 @@ test('every discovered artwork page has matching canonical product data and a si
     const html = readOutput(file);
     const slug = html.match(/<body\b[^>]*\bdata-artwork-slug=["']([^"']+)["']/i)?.[1];
     const canonical = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1];
-    const jsonLd = html.match(
-      /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/i,
-    )?.[1];
+    const schemaRecords = [...html.matchAll(
+      /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi,
+    )].flatMap(([, jsonLd]) => {
+      const parsed = JSON.parse(jsonLd);
+      return Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+    });
 
     assert.ok(slug, `${file} must declare its artwork slug`);
     assert.equal(file, `${slug}.html`);
     assert.ok(canonical, `${file} must declare a canonical URL`);
-    assert.ok(jsonLd, `${file} must include JSON-LD`);
+    assert.ok(schemaRecords.length, `${file} must include JSON-LD`);
 
-    const parsed = JSON.parse(jsonLd);
-    const records = Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
-    const artwork = records.find((record) => {
+    const artwork = schemaRecords.find((record) => {
       const types = Array.isArray(record['@type']) ? record['@type'] : [record['@type']];
       return types.includes('Product') && types.includes('VisualArtwork');
     });
     const offer = Array.isArray(artwork?.offers) ? artwork.offers[0] : artwork?.offers;
+    const breadcrumbs = schemaRecords.find((record) => record['@type'] === 'BreadcrumbList');
 
     assert.ok(artwork, `${file} must have Product and VisualArtwork types`);
     assert.equal(artwork.url, canonical);
     assert.equal(offer?.priceCurrency, 'CAD');
     assert.ok(Number(offer?.price) > 0);
     assert.ok(offer?.availability);
+    assert.equal(offer?.seller?.['@id'], 'https://kabulart.ca/#organization');
+    assert.equal(artwork.creator?.['@id'], 'https://kabulart.ca/#artist');
     assert.ok(sitemapUrls.includes(canonical), `${canonical} must appear in sitemap.xml`);
+    assert.ok(breadcrumbs, `${file} must include BreadcrumbList data`);
+    assert.deepEqual(
+      breadcrumbs.itemListElement.map((item) => item.name),
+      ['Home', 'Gallery', artwork.name],
+      `${file} breadcrumb names`,
+    );
+    assert.equal(breadcrumbs.itemListElement.at(-1).item, canonical);
+  }
+});
+
+test('homepage publishes linked WebSite, ArtGallery, and artist entities', () => {
+  const homepage = readOutput('index.html');
+  const jsonLd = homepage.match(
+    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/i,
+  )?.[1];
+  const graph = JSON.parse(jsonLd)['@graph'];
+  const records = Object.fromEntries(graph.map((record) => [record['@type'], record]));
+
+  assert.equal(records.WebSite.publisher['@id'], 'https://kabulart.ca/#organization');
+  assert.equal(records.ArtGallery['@id'], 'https://kabulart.ca/#organization');
+  assert.equal(records.Person['@id'], 'https://kabulart.ca/#artist');
+  assert.equal(records.Person.worksFor['@id'], records.ArtGallery['@id']);
+});
+
+test('artwork galleries use responsive previews and retain full-size image sources for the viewer', () => {
+  const script = readOutput('script.js');
+  const artworkPages = readdirSync(dist)
+    .filter((file) => file.endsWith('.html'))
+    .filter((file) => /<body\b[^>]*\bdata-artwork-slug=/i.test(readOutput(file)));
+  const getAttribute = (tag, name) =>
+    tag.match(new RegExp(`\\b${name}=["']([^"']*)["']`, 'i'))?.[1];
+  const resolvePublicAsset = (path) => join(dist, path);
+
+  assert.match(script, /modalImage\.dataset\.fullSrc = src/);
+  assert.match(script, /modalImage\.src = modalImage\.dataset\.fullSrc \|\| mainImage\.src/);
+
+  for (const file of artworkPages) {
+    const html = readOutput(file);
+    const mainImage = html.match(/<img\b[^>]*\bdata-gallery-main\b[^>]*>/i)?.[0];
+    const modalImage = html.match(/<img\b[^>]*\bdata-gallery-modal-image\b[^>]*>/i)?.[0];
+    const thumbnails = [...html.matchAll(
+      /<button\b(?=[^>]*\bclass=["'][^"']*\bthumb-btn\b)[^>]*>/gi,
+    )].map(([tag]) => tag);
+    const activeThumbnail = thumbnails.find((tag) => /\bactive\b/.test(getAttribute(tag, 'class') || ''));
+
+    assert.ok(mainImage, `${file} must have a main gallery image`);
+    assert.ok(modalImage, `${file} must have a viewer image`);
+    assert.ok(activeThumbnail, `${file} must have an active thumbnail`);
+    assert.equal(getAttribute(mainImage, 'src'), getAttribute(activeThumbnail, 'data-preview'));
+    assert.equal(
+      getAttribute(mainImage, 'srcset'),
+      getAttribute(activeThumbnail, 'data-preview-srcset'),
+      `${file} initial main image must use responsive preview candidates`,
+    );
+    assert.equal(getAttribute(modalImage, 'src'), getAttribute(activeThumbnail, 'data-preview'));
+
+    for (const thumbnail of thumbnails) {
+      const fullSize = getAttribute(thumbnail, 'data-image');
+      const preview = getAttribute(thumbnail, 'data-preview');
+      const srcset = getAttribute(thumbnail, 'data-preview-srcset');
+      assert.ok(fullSize, `${file} thumbnail must retain its full-size image`);
+      assert.ok(preview, `${file} thumbnail must have a preview`);
+      assert.ok(srcset, `${file} thumbnail must have responsive preview candidates`);
+      assert.notEqual(fullSize, preview, `${file} must use a distinct optimized preview`);
+      assert.ok(existsSync(resolvePublicAsset(fullSize)), `${file} full-size image must be published`);
+      for (const candidate of srcset.split(',')) {
+        const path = candidate.trim().split(/\s+/)[0];
+        assert.ok(existsSync(resolvePublicAsset(path)), `${file} preview candidate ${path} must be published`);
+      }
+    }
+  }
+});
+
+test('public SEO claims align with quoted shipping and sitemap lastmod values are current', () => {
+  const pages = readdirSync(dist).filter((file) => file.endsWith('.html'));
+  const sitemap = readOutput('sitemap.xml');
+  const currentTime = Date.now();
+  const freshnessFloor = currentTime - 60 * 24 * 60 * 60 * 1000;
+  const freshnessCeiling = currentTime + 24 * 60 * 60 * 1000;
+
+  for (const file of pages) {
+    const html = readOutput(file);
+    assert.doesNotMatch(html, /worldwide\s+(?:shipping|delivery)|limited edition/i, file);
+  }
+
+  const recentUrls = [
+    'https://kabulart.ca/',
+    ...approvedArtworkPrices.map(([slug]) => `https://kabulart.ca/${slug}.html`),
+  ];
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => entry);
+  for (const url of recentUrls) {
+    const entry = entries.find((candidate) => candidate.includes(`<loc>${url}</loc>`));
+    const lastmod = entry?.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+    assert.ok(lastmod, `${url} must have a sitemap lastmod`);
+    const timestamp = Date.parse(`${lastmod}T00:00:00Z`);
+    assert.ok(timestamp >= freshnessFloor && timestamp <= freshnessCeiling, `${url} lastmod must be current`);
   }
 });
 

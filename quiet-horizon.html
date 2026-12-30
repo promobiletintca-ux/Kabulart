@@ -38,6 +38,7 @@
     },
     "creator": {
       "@type": "Person",
+      "@id": "https://kabulart.ca/#artist",
       "name": "Farhad"
     },
     "artform": "Abstract painting",
@@ -59,8 +60,25 @@
       "priceCurrency": "CAD",
       "availability": "https://schema.org/InStock",
       "itemCondition": "https://schema.org/NewCondition",
+      "seller": {
+        "@type": "Organization",
+        "@id": "https://kabulart.ca/#organization",
+        "name": "Kabul Art",
+        "url": "https://kabulart.ca/"
+      },
       "url": "https://kabulart.ca/quiet-horizon.html"
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kabulart.ca/" },
+      { "@type": "ListItem", "position": 2, "name": "Gallery", "item": "https://kabulart.ca/#gallery" },
+      { "@type": "ListItem", "position": 3, "name": "Quiet Horizon", "item": "https://kabulart.ca/quiet-horizon.html" }
+    ]
   }
   </script>
 </head>
@@ -99,7 +117,7 @@
         <div class="artwork-viewer artwork-gallery" data-artwork-gallery>
           <div class="artwork-gallery-main">
             <div class="artwork-gallery-stage is-loading" data-gallery-stage="main" tabindex="0" role="button" aria-label="Open Quiet Horizon image in full-screen viewer">
-              <img id="artwork-main" src="images/paintings/still-waters.png" alt="Quiet Horizon original abstract acrylic painting on canvas by Kabul Art" class="main-image artwork-gallery-image" data-gallery-main decoding="async" fetchpriority="high">
+              <img id="artwork-main" src="images/optimized/still-waters-800.webp" srcset="images/optimized/still-waters-480.webp 480w, images/optimized/still-waters-800.webp 800w, images/optimized/still-waters-1122.webp 1122w" sizes="(max-width: 700px) 90vw, (max-width: 1200px) 50vw, 600px" alt="Quiet Horizon original abstract acrylic painting on canvas by Kabul Art" class="main-image artwork-gallery-image" data-gallery-main decoding="async" fetchpriority="high">
               <div class="artwork-gallery-loading" aria-hidden="true"></div>
             </div>
             <div class="artwork-gallery-controls" aria-label="Artwork viewer controls">
@@ -110,7 +128,7 @@
             </div>
           </div>
           <div class="viewer-thumbs is-single" role="listbox" aria-label="Quiet Horizon artwork gallery">
-            <button class="thumb-btn active" type="button" data-image="images/paintings/still-waters.png" data-alt="Quiet Horizon original abstract acrylic painting on canvas by Kabul Art" aria-label="View Quiet Horizon artwork image" aria-selected="true">
+            <button class="thumb-btn active" type="button" data-image="images/paintings/still-waters.png" data-preview="images/optimized/still-waters-800.webp" data-preview-srcset="images/optimized/still-waters-480.webp 480w, images/optimized/still-waters-800.webp 800w, images/optimized/still-waters-1122.webp 1122w" data-alt="Quiet Horizon original abstract acrylic painting on canvas by Kabul Art" aria-label="View Quiet Horizon artwork image" aria-selected="true">
               <img src="images/paintings/still-waters.png" alt="" decoding="async">
             </button>
           </div>
@@ -118,7 +136,7 @@
             <div class="artwork-viewer-panel">
               <button class="artwork-viewer-close" type="button" aria-label="Close viewer">&times;</button>
               <div class="artwork-lightbox-stage is-loading" data-gallery-stage="modal">
-                <img src="images/paintings/still-waters.png" alt="Quiet Horizon original abstract acrylic painting on canvas by Kabul Art" class="artwork-lightbox-image" data-gallery-modal-image decoding="async">
+                <img src="images/optimized/still-waters-800.webp" alt="Quiet Horizon original abstract acrylic painting on canvas by Kabul Art" class="artwork-lightbox-image" data-gallery-modal-image decoding="async">
                 <div class="artwork-gallery-loading" aria-hidden="true"></div>
               </div>
               <div class="artwork-viewer-controls">

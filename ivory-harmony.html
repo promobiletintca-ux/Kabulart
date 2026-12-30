@@ -36,6 +36,7 @@
     },
     "creator": {
       "@type": "Person",
+      "@id": "https://kabulart.ca/#artist",
       "name": "Farhad"
     },
     "artform": "Abstract painting",
@@ -63,8 +64,25 @@
       "price": "129",
       "priceCurrency": "CAD",
       "availability": "https://schema.org/InStock",
+      "seller": {
+        "@type": "Organization",
+        "@id": "https://kabulart.ca/#organization",
+        "name": "Kabul Art",
+        "url": "https://kabulart.ca/"
+      },
       "url": "https://kabulart.ca/ivory-harmony.html"
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kabulart.ca/" },
+      { "@type": "ListItem", "position": 2, "name": "Gallery", "item": "https://kabulart.ca/#gallery" },
+      { "@type": "ListItem", "position": 3, "name": "Ivory Harmony", "item": "https://kabulart.ca/ivory-harmony.html" }
+    ]
   }
   </script>
 </head>
@@ -100,7 +118,7 @@
         <div class="artwork-viewer artwork-gallery" data-artwork-gallery>
           <div class="artwork-gallery-main">
             <div class="artwork-gallery-stage is-loading" data-gallery-stage="main" tabindex="0" role="button" aria-label="Open Ivory Harmony image in full-screen viewer">
-              <img id="artwork-main" src="images/optimized/ivory-harmony-1086.webp" alt="Ivory Harmony unframed black and off-white abstract canvas with raised curved texture" class="main-image artwork-gallery-image" data-gallery-main width="1086" height="1448" decoding="async" fetchpriority="high">
+              <img id="artwork-main" src="images/optimized/ivory-harmony-640.webp" srcset="images/optimized/ivory-harmony-360.webp 360w, images/optimized/ivory-harmony-640.webp 640w, images/optimized/ivory-harmony-960.webp 960w, images/optimized/ivory-harmony-1086.webp 1086w" sizes="(max-width: 700px) 90vw, (max-width: 1200px) 50vw, 600px" alt="Ivory Harmony unframed black and off-white abstract canvas with raised curved texture" class="main-image artwork-gallery-image" data-gallery-main width="1086" height="1448" decoding="async" fetchpriority="high">
               <div class="artwork-gallery-loading" aria-hidden="true"></div>
             </div>
             <div class="artwork-gallery-controls" aria-label="Artwork viewer controls">
@@ -111,7 +129,7 @@
             </div>
           </div>
           <div class="viewer-thumbs is-single" role="listbox" aria-label="Ivory Harmony artwork gallery">
-            <button class="thumb-btn active" type="button" data-image="images/optimized/ivory-harmony-1086.webp" data-alt="Ivory Harmony unframed black and off-white abstract canvas with raised curved texture" aria-label="View Ivory Harmony artwork image" aria-selected="true">
+            <button class="thumb-btn active" type="button" data-image="images/optimized/ivory-harmony-1086.webp" data-preview="images/optimized/ivory-harmony-640.webp" data-preview-srcset="images/optimized/ivory-harmony-360.webp 360w, images/optimized/ivory-harmony-640.webp 640w, images/optimized/ivory-harmony-960.webp 960w, images/optimized/ivory-harmony-1086.webp 1086w" data-alt="Ivory Harmony unframed black and off-white abstract canvas with raised curved texture" aria-label="View Ivory Harmony artwork image" aria-selected="true">
               <img src="images/optimized/ivory-harmony-240.webp" alt="" width="240" height="320" decoding="async">
             </button>
           </div>
@@ -119,7 +137,7 @@
             <div class="artwork-viewer-panel">
               <button class="artwork-viewer-close" type="button" aria-label="Close viewer">&times;</button>
               <div class="artwork-lightbox-stage is-loading" data-gallery-stage="modal">
-                <img src="images/optimized/ivory-harmony-1086.webp" alt="Ivory Harmony unframed black and off-white abstract canvas with raised curved texture" class="artwork-lightbox-image" data-gallery-modal-image width="1086" height="1448" decoding="async">
+                <img src="images/optimized/ivory-harmony-640.webp" alt="Ivory Harmony unframed black and off-white abstract canvas with raised curved texture" class="artwork-lightbox-image" data-gallery-modal-image width="1086" height="1448" decoding="async">
                 <div class="artwork-gallery-loading" aria-hidden="true"></div>
               </div>
               <div class="artwork-viewer-controls">

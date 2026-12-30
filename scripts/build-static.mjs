@@ -331,7 +331,7 @@ function readManifestAt(path, optional = false) {
   }
   for (const [filePath, digest] of Object.entries(manifest.files)) {
     if (
-      !PUBLIC_FILE_SET.has(filePath) ||
+      !isSafeOwnedOutputPath(filePath) ||
       typeof digest !== 'string' ||
       !/^[a-f0-9]{64}$/.test(digest)
     ) {
@@ -341,28 +341,56 @@ function readManifestAt(path, optional = false) {
   return manifest;
 }
 
+function isSafeOwnedOutputPath(filePath) {
+  if (
+    typeof filePath !== 'string' ||
+    isAbsolute(filePath) ||
+    filePath.includes('\\') ||
+    posix.normalize(filePath) !== filePath
+  ) {
+    return false;
+  }
+  const parts = filePath.split('/');
+  if (parts.some((part) => part === '' || part === '.' || part === '..')) return false;
+
+  if (parts.length === 1) {
+    return (
+      NON_ARTWORK_PAGES.includes(filePath) ||
+      PUBLIC_SUPPORT_FILES.includes(filePath) ||
+      (/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(filePath) &&
+        !/(?:^|\/)(?:admin|login|dashboard|add-painting|edit-painting|artwork-template)(?:[-.]|$)/i.test(filePath))
+    );
+  }
+
+  const directory = parts.slice(0, -1).join('/');
+  const extension = filePath.slice(filePath.lastIndexOf('.')).toLowerCase();
+  return (
+    PUBLIC_IMAGE_DIRECTORIES.some((publicDirectory) =>
+      directory === publicDirectory || directory.startsWith(`${publicDirectory}/`),
+    ) &&
+    PUBLIC_IMAGE_EXTENSIONS.has(extension)
+  );
+}
+
 function verifyOwnedTree(directory, manifest) {
   assertDirectory(directory, 'Generated output');
   const tree = listOutputTree(directory);
   const actualFiles = tree.files.sort();
   const expectedFiles = Object.keys(manifest.files).sort();
-  if (
-    JSON.stringify(actualFiles) !== JSON.stringify(PUBLIC_FILES) ||
-    JSON.stringify(expectedFiles) !== JSON.stringify(PUBLIC_FILES)
-  ) {
-    fail('Generated file set differs from the approved public allowlist.');
+  if (JSON.stringify(actualFiles) !== JSON.stringify(expectedFiles)) {
+    fail('Generated file set differs from its ownership manifest.');
   }
 
   const actualDirectories = tree.directories.sort();
   if (
     JSON.stringify(actualDirectories) !==
-    JSON.stringify(expectedDirectories(PUBLIC_FILES))
+    JSON.stringify(expectedDirectories(expectedFiles))
   ) {
     fail('Generated output contains unexpected directories.');
   }
 
   let totalBytes = 0;
-  for (const filePath of PUBLIC_FILES) {
+  for (const filePath of expectedFiles) {
     const bytes = readFileSync(join(directory, ...filePath.split('/')));
     if (hash(bytes) !== manifest.files[filePath]) {
       fail(`Generated file was modified: ${filePath}`);
@@ -374,10 +402,11 @@ function verifyOwnedTree(directory, manifest) {
 
 function removeVerifiedTree(directory, manifest) {
   verifyOwnedTree(directory, manifest);
-  for (const filePath of PUBLIC_FILES) {
+  const ownedFiles = Object.keys(manifest.files).sort();
+  for (const filePath of ownedFiles) {
     unlinkSync(join(directory, ...filePath.split('/')));
   }
-  for (const directoryPath of expectedDirectories(PUBLIC_FILES).reverse()) {
+  for (const directoryPath of expectedDirectories(ownedFiles).reverse()) {
     rmdirSync(join(directory, ...directoryPath.split('/')));
   }
   rmdirSync(directory);
