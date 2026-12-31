@@ -588,7 +588,18 @@ function readCurrentOwnedBuild() {
   const manifest = readManifestAt(OWNER_MANIFEST, true);
   const distExists = existsSync(DIST);
   if (!manifest && !distExists) return null;
-  if (!manifest || !distExists) {
+  if (!manifest && distExists) {
+    assertDirectory(DIST, 'Generated output');
+    if (readdirSync(DIST).length === 0) {
+      // Some build hosts create an empty publish directory before running the
+      // command. An empty directory has no user files or generated ownership
+      // to preserve, so remove only that directory and start a clean build.
+      rmdirSync(DIST);
+      return null;
+    }
+    fail('dist/ exists without its ownership manifest and contains files; refusing replacement.');
+  }
+  if (!distExists) {
     fail('dist/ and its ownership manifest do not match; refusing replacement.');
   }
   verifyOwnedTree(DIST, manifest);
