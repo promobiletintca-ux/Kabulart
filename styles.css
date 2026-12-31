@@ -717,6 +717,102 @@ main {
     transition: transform 0.45s ease;
 }
 
+.artwork-photo-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 280px;
+    padding: 2rem;
+    color: #E2D3B3;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(200, 169, 106, 0.09), transparent 48%),
+        linear-gradient(145deg, #20201e, #151515 68%, #1d1a15);
+    border: 1px solid rgba(200, 169, 106, 0.24);
+    text-align: center;
+    font: 600 1.05rem/1.5 'Playfair Display', Georgia, serif;
+}
+
+.collection-card > .artwork-photo-placeholder {
+    height: 320px;
+    min-height: 0;
+    aspect-ratio: 1402 / 1122;
+}
+
+.project-card > .artwork-photo-placeholder {
+    height: 380px;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+}
+
+.artwork-photo-placeholder--detail {
+    min-height: min(72vh, 760px);
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
+}
+
+.artwork-photo-placeholder--related {
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 1rem;
+    font-size: 0.95rem;
+}
+
+.purchase-unavailable {
+    display: block;
+    color: #E2D3B3;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.artwork-photo-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 280px;
+    padding: 2rem;
+    color: #E2D3B3;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(200, 169, 106, 0.09), transparent 48%),
+        linear-gradient(145deg, #20201e, #151515 68%, #1d1a15);
+    border: 1px solid rgba(200, 169, 106, 0.24);
+    text-align: center;
+    font: 600 1.05rem/1.5 'Playfair Display', Georgia, serif;
+}
+
+.collection-card > .artwork-photo-placeholder {
+    height: 320px;
+    min-height: 0;
+    aspect-ratio: 1402 / 1122;
+}
+
+.project-card > .artwork-photo-placeholder {
+    height: 380px;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+}
+
+.artwork-photo-placeholder--detail {
+    min-height: min(72vh, 760px);
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
+}
+
+.artwork-photo-placeholder--related {
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 1rem;
+    font-size: 0.95rem;
+}
+
+.purchase-unavailable {
+    display: block;
+    color: #E2D3B3;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
 .project-card:hover .project-image {
     transform: scale(1.05);
 }
@@ -2850,6 +2946,18 @@ main > .section:not(.hero),
     font-weight: 600;
 }
 
+.availability-badge.unavailable {
+    background: rgba(200, 169, 106, 0.12);
+    border-color: rgba(200, 169, 106, 0.34);
+    color: #E2D3B3;
+}
+
+.availability-badge.unavailable {
+    background: rgba(200, 169, 106, 0.12);
+    border-color: rgba(200, 169, 106, 0.34);
+    color: #E2D3B3;
+}
+
 /* Artwork Specs */
 .artwork-specs {
     padding: 1.5rem;
@@ -3824,13 +3932,22 @@ main > .section:not(.hero),
     }
 
     .collection-card img,
+    .collection-card > .artwork-photo-placeholder,
     .project-image,
+    .project-card > .artwork-photo-placeholder,
     .image-showcase-card img,
-    .related-card img {
+    .related-card img,
+    .related-card > .artwork-photo-placeholder {
         height: auto;
         max-height: min(78vw, 420px);
         object-fit: contain;
         background: rgba(255, 255, 255, 0.03);
+    }
+
+    .collection-card > .artwork-photo-placeholder,
+    .project-card > .artwork-photo-placeholder,
+    .related-card > .artwork-photo-placeholder {
+        min-height: min(78vw, 420px);
     }
 
     .collection-card-body,

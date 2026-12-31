@@ -21,77 +21,89 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": ["VisualArtwork", "Product"],
-        "@id": "https://kabulart.ca/golden-horizon.html#artwork",
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VisualArtwork",
+        "Product"
+      ],
+      "@id": "https://kabulart.ca/golden-horizon.html#artwork",
+      "url": "https://kabulart.ca/golden-horizon.html",
+      "name": "Golden Horizon",
+      "description": "Golden Horizon is a luminous abstract composition layered with rich texture, warm metallic tones, and an expansive sense of movement. It is designed to bring elegance, depth, and quiet presence into contemporary interiors.",
+      "image": [
+        "https://kabulart.ca/images/paintings/abstract-2-canvas.png"
+      ],
+      "creator": {
+        "@type": "Person",
+        "@id": "https://kabulart.ca/#artist",
+        "name": "Farhad",
+        "jobTitle": "Fine Artist",
+        "url": "https://kabulart.ca/index.html#about"
+      },
+      "artMedium": "Acrylic on Canvas",
+      "artform": "Abstract painting",
+      "artworkSurface": "Canvas",
+      "accessMode": "visual",
+      "width": {
+        "@type": "QuantitativeValue",
+        "value": 48,
+        "unitCode": "INH"
+      },
+      "height": {
+        "@type": "QuantitativeValue",
+        "value": 36,
+        "unitCode": "INH"
+      },
+      "dateCreated": "2026",
+      "brand": {
+        "@type": "Brand",
+        "name": "Kabul Art"
+      },
+      "offers": {
+        "@type": "Offer",
         "url": "https://kabulart.ca/golden-horizon.html",
-        "name": "Golden Horizon",
-        "description": "Golden Horizon is a luminous abstract composition layered with rich texture, warm metallic tones, and an expansive sense of movement. It is designed to bring elegance, depth, and quiet presence into contemporary interiors.",
-        "image": [
-          "https://kabulart.ca/images/paintings/abstract-2-canvas.png",
-          "https://kabulart.ca/images/paintings/golden-horizon%201.png",
-          "https://kabulart.ca/images/paintings/golden-horizon%202.png"
-        ],
-        "creator": {
-          "@type": "Person",
-          "@id": "https://kabulart.ca/#artist",
-          "name": "Farhad",
-          "jobTitle": "Fine Artist",
-          "url": "https://kabulart.ca/index.html#about"
-        },
-        "artMedium": "Acrylic on Canvas",
-        "artform": "Abstract painting",
-        "artworkSurface": "Canvas",
-        "accessMode": "visual",
-        "width": {
-          "@type": "QuantitativeValue",
-          "value": 48,
-          "unitCode": "INH"
-        },
-        "height": {
-          "@type": "QuantitativeValue",
-          "value": 36,
-          "unitCode": "INH"
-        },
-        "dateCreated": "2026",
-        "brand": {
-          "@type": "Brand",
-          "name": "Kabul Art"
-        },
-        "offers": {
-          "@type": "Offer",
-          "url": "https://kabulart.ca/golden-horizon.html",
-          "price": "949.00",
-          "priceCurrency": "CAD",
-          "priceValidUntil": "2027-12-31",
-          "availability": "https://schema.org/InStock",
-          "itemCondition": "https://schema.org/NewCondition",
-          "seller": {
-            "@type": "Organization",
-            "@id": "https://kabulart.ca/#organization",
-            "name": "Kabul Art",
-            "url": "https://kabulart.ca"
-          }
+        "price": "949.00",
+        "priceCurrency": "CAD",
+        "priceValidUntil": "2027-12-31",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "seller": {
+          "@type": "Organization",
+          "@id": "https://kabulart.ca/#organization",
+          "name": "Kabul Art",
+          "url": "https://kabulart.ca"
         }
       }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kabulart.ca/" },
-      { "@type": "ListItem", "position": 2, "name": "Gallery", "item": "https://kabulart.ca/#gallery" },
-      { "@type": "ListItem", "position": 3, "name": "Golden Horizon", "item": "https://kabulart.ca/golden-horizon.html" }
-    ]
-  }
-  </script>
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://kabulart.ca/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Gallery",
+      "item": "https://kabulart.ca/#gallery"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Golden Horizon",
+      "item": "https://kabulart.ca/golden-horizon.html"
+    }
+  ]
+}</script>
 </head>
 <body data-artwork-slug="golden-horizon">
   <header class="site-header" id="top">
@@ -140,12 +152,6 @@
           <div class="viewer-thumbs" role="listbox" aria-label="Golden Horizon artwork gallery">
             <button class="thumb-btn active" type="button" data-image="images/paintings/abstract-2-canvas.png" data-preview="images/optimized/abstract-2-canvas-800.webp" data-preview-srcset="images/optimized/abstract-2-canvas-480.webp 480w, images/optimized/abstract-2-canvas-800.webp 800w, images/optimized/abstract-2-canvas-1200.webp 1200w" data-alt="Golden Horizon original abstract acrylic painting on canvas by Kabul Art" aria-label="View Golden Horizon front view" aria-selected="true">
               <img src="images/optimized/abstract-2-canvas-640.jpg" alt="" width="640" height="512" decoding="async">
-            </button>
-            <button class="thumb-btn" type="button" data-image="images/paintings/golden-horizon 1.png" data-preview="images/optimized/golden-horizon-detail-1-800.webp" data-preview-srcset="images/optimized/golden-horizon-detail-1-480.webp 480w, images/optimized/golden-horizon-detail-1-800.webp 800w, images/optimized/golden-horizon-detail-1-1115.webp 1115w" data-alt="Close-up texture detail of Golden Horizon abstract painting" aria-label="View Golden Horizon close-up detail" aria-selected="false">
-              <img src="images/optimized/golden-horizon-detail-1-240.jpg" alt="" width="240" height="240" loading="lazy" decoding="async">
-            </button>
-            <button class="thumb-btn" type="button" data-image="images/paintings/golden-horizon 2.png" data-preview="images/optimized/golden-horizon-detail-2-800.webp" data-preview-srcset="images/optimized/golden-horizon-detail-2-480.webp 480w, images/optimized/golden-horizon-detail-2-800.webp 800w, images/optimized/golden-horizon-detail-2-1127.webp 1127w" data-alt="Side profile of Golden Horizon original abstract acrylic painting on canvas by Kabul Art" aria-label="View Golden Horizon side profile" aria-selected="false">
-              <img src="images/optimized/golden-horizon-detail-2-240.jpg" alt="" width="240" height="240" loading="lazy" decoding="async">
             </button>
           </div>
           <div id="artwork-viewer-modal" class="artwork-viewer-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Golden Horizon full-screen artwork viewer">
@@ -231,27 +237,6 @@
           </div>
         </article>
         <article class="image-showcase-card reveal">
-          <img src="images/paintings/golden-horizon 1.png" alt="Close-up view showing the texture of Golden Horizon" loading="lazy">
-          <div class="image-showcase-caption">
-            <h3>Texture Close-Up</h3>
-            <p>Examine the layered brushwork and tactile depth of the surface.</p>
-          </div>
-        </article>
-        <article class="image-showcase-card reveal">
-          <img src="images/paintings/golden-horizon 2.png" alt="Side profile of Golden Horizon showing canvas depth" loading="lazy">
-          <div class="image-showcase-caption">
-            <h3>Side Profile</h3>
-            <p>View the canvas depth and sculptural presence from the side.</p>
-          </div>
-        </article>
-        <article class="image-showcase-card reveal">
-          <img src="images/paintings/golden-horizon 1.png" alt="Golden Horizon displayed in a contemporary interior" loading="lazy">
-          <div class="image-showcase-caption">
-            <h3>Displayed in a Room</h3>
-            <p>See how the artwork feels in a calm, modern interior setting.</p>
-          </div>
-        </article>
-        <article class="image-showcase-card reveal">
           <div class="signature-card" aria-label="Artist signature detail">
             <p class="eyebrow">Artist Signature</p>
             <div class="signature-line">Farhad</div>
@@ -283,7 +268,7 @@
           </div>
         </article>
         <article class="project-card reveal">
-          <img class="project-image" src="images/optimized/still-waters-640.jpg" alt="Veiled Memories original abstract mixed media painting by Kabul Art" loading="lazy">
+          <div class="artwork-photo-placeholder artwork-photo-placeholder--related" role="note">Photography coming soon</div>
           <div class="project-info">
             <span>Acrylic on Canvas &bull; 16&quot; &times; 20&quot;</span>
             <h3>Veiled Memories</h3>

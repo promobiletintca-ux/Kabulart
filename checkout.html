@@ -252,12 +252,19 @@
   <script src="script.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const savedCart = localStorage.getItem('kabulart_cart') || localStorage.getItem('cart-items') || '[]';
-      const cart = window.normalizeKabulArtCart(JSON.parse(savedCart));
-      if (cart.length) {
-        localStorage.setItem('kabulart_cart', JSON.stringify(cart));
+      const readCart = () => {
+        let saved = [];
+        try {
+          saved = JSON.parse(localStorage.getItem('kabulart_cart') || localStorage.getItem('cart-items') || '[]');
+        } catch {
+          saved = [];
+        }
+        const normalized = window.normalizeKabulArtCart(saved);
+        localStorage.setItem('kabulart_cart', JSON.stringify(normalized));
         localStorage.removeItem('cart-items');
-      }
+        return normalized;
+      };
+      let cart = readCart();
       const itemsNode = document.getElementById('checkout-items');
       const subtotalNode = document.getElementById('checkout-subtotal');
       const totalNode = document.getElementById('checkout-total');
@@ -281,12 +288,19 @@
       document.getElementById('continue-shopping-btn')?.addEventListener('click', () => { window.location.href = 'index.html#gallery'; });
       form?.addEventListener('submit', (event) => {
         event.preventDefault();
+        cart = readCart();
+        if (!cart.length) {
+          form.hidden = true;
+          if (status) status.textContent = 'Your cart is empty or contains artwork paused until original photography is verified.';
+          return;
+        }
         if (!form.reportValidity()) return;
         const values = new FormData(form);
+        const currentSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
         const lines = cart.map((item) => `${Number(item.quantity) || 1} × ${item.title} — ${formatCAD((Number(item.price) || 0) * (Number(item.quantity) || 1))}`).join('\n');
         const message = [
           'Artwork order inquiry', '', lines, '',
-          `Artwork subtotal: ${formatCAD(subtotal)}`,
+          `Artwork subtotal: ${formatCAD(currentSubtotal)}`,
           'Shipping and applicable taxes: to be confirmed before purchase.', '',
           `Name: ${values.get('fullName')}`,
           `Email: ${values.get('email')}`,

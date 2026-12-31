@@ -170,6 +170,8 @@ function discoverArtworkPageFiles() {
     const html = readFileSync(join(ROOT, entry.name), 'utf8');
     const bodyAttributes = html.match(/<body\b([^>]*)>/i)?.[1] || '';
     const slug = bodyAttributes.match(/\bdata-artwork-slug\s*=\s*(["'])(.*?)\1/i)?.[2];
+    const artworkStatus = bodyAttributes.match(/\bdata-artwork-status\s*=\s*(["'])(.*?)\1/i)?.[2] || 'available';
+    const photoPending = artworkStatus === 'photo-pending';
     const jsonLdScripts = [...html.matchAll(
       /<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script\s*>/gi,
     )];
@@ -213,7 +215,7 @@ function discoverArtworkPageFiles() {
     if (
       !artworkSchema.name ||
       !artworkSchema.description ||
-      !artworkSchema.image ||
+      (!photoPending && !artworkSchema.image) ||
       !offer ||
       !Number.isFinite(Number(offer.price)) ||
       Number(offer.price) <= 0 ||
@@ -221,6 +223,9 @@ function discoverArtworkPageFiles() {
       !offer.availability
     ) {
       fail(`Artwork page has incomplete structured product data: ${entry.name}`);
+    }
+    if (photoPending && offer.availability !== 'https://schema.org/OutOfStock') {
+      fail(`Photo-pending artwork must not be offered for purchase: ${entry.name}`);
     }
     pages.push(entry.name);
   }

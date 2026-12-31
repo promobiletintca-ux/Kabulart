@@ -36,6 +36,7 @@ test('every discovered artwork page has matching canonical product data and a si
 
   for (const file of artworkPages) {
     const html = readOutput(file);
+    const photoPending = /\bdata-artwork-status=["']photo-pending["']/i.test(html);
     const slug = html.match(/<body\b[^>]*\bdata-artwork-slug=["']([^"']+)["']/i)?.[1];
     const canonical = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1];
     const schemaRecords = [...html.matchAll(
@@ -62,6 +63,12 @@ test('every discovered artwork page has matching canonical product data and a si
     assert.equal(offer?.priceCurrency, 'CAD');
     assert.ok(Number(offer?.price) > 0);
     assert.ok(offer?.availability);
+    if (photoPending) {
+      assert.equal(artwork.image, undefined, `${file} must not publish an unverified image`);
+      assert.equal(offer.availability, 'https://schema.org/OutOfStock');
+    } else {
+      assert.ok(artwork.image, `${file} must publish its verified artwork image`);
+    }
     assert.equal(offer?.seller?.['@id'], 'https://kabulart.ca/#organization');
     assert.equal(artwork.creator?.['@id'], 'https://kabulart.ca/#artist');
     assert.ok(sitemapUrls.includes(canonical), `${canonical} must appear in sitemap.xml`);
@@ -103,6 +110,12 @@ test('artwork galleries use responsive previews and retain full-size image sourc
 
   for (const file of artworkPages) {
     const html = readOutput(file);
+    if (/\bdata-artwork-status=["']photo-pending["']/i.test(html)) {
+      assert.match(html, /Photography coming soon/);
+      assert.doesNotMatch(html, /<img\b[^>]*\bdata-gallery-main\b/i);
+      assert.doesNotMatch(html, /\bdata-add-to-cart\b/);
+      continue;
+    }
     const mainImage = html.match(/<img\b[^>]*\bdata-gallery-main\b[^>]*>/i)?.[0];
     const modalImage = html.match(/<img\b[^>]*\bdata-gallery-modal-image\b[^>]*>/i)?.[0];
     const thumbnails = [...html.matchAll(
@@ -192,7 +205,12 @@ test('approved artwork prices agree in product pages, homepage cards, and galler
       new RegExp(`class="(?:price-amount"[^>]*|price-tag")>\\$${price} CAD`),
       `${title} visible price`,
     );
-    assert.match(page, new RegExp(`data-price="${price}"`), `${title} add-to-cart price`);
+    if (['veiled-memories', 'echoes-of-dawn', 'quiet-horizon', 'velvet-silence', 'midnight-bloom'].includes(slug)) {
+      assert.match(page, /purchase(?: requests)? paused until original photography is verified/i, `${title} purchase pause`);
+      assert.doesNotMatch(page, /\bdata-add-to-cart\b/);
+    } else {
+      assert.match(page, new RegExp(`data-price="${price}"`), `${title} add-to-cart price`);
+    }
 
     const recordStart = script.indexOf(`title: '${title}',`);
     assert.notEqual(recordStart, -1, `${title} must exist in the fallback catalog`);
@@ -210,8 +228,10 @@ test('approved artwork prices agree in product pages, homepage cards, and galler
     );
   }
 
-  for (const [slug, title, price] of approvedArtworkPrices.slice(0, 3)) {
-    assert.match(homepage, new RegExp(`data-title="${title}" data-price="${price}"`), `${title} homepage cart price`);
+  for (const [slug, title, price] of approvedArtworkPrices.filter(([id]) =>
+    ['golden-horizon', 'liminal-equilibrium', 'earth-harmony', 'ivory-harmony'].includes(id))) {
+    const escapedTitle = title.replaceAll('&', '&amp;');
+    assert.match(homepage, new RegExp(`data-title="${escapedTitle}" data-price="${price}"`), `${title} homepage cart price`);
     assert.match(homepage, new RegExp(`<p class="card-price">\\$${price} CAD</p>`), `${title} homepage display price`);
   }
 
@@ -227,6 +247,11 @@ test('saved carts use current artwork prices before checkout totals are calculat
   const migrated = browser.window.normalizeKabulArtCart([
     { id: 'golden-horizon', title: 'Golden Horizon', price: 2800, quantity: 2 },
     { id: 'legacy-id', title: 'Liminal Equilibrium', price: 2200, quantity: 1 },
+    { id: 'veiled-memories', title: 'Veiled Memories', price: 699, quantity: 1 },
+    { title: 'Echoes of Dawn', price: 449, quantity: 1 },
+    { id: 'quiet-horizon', title: 'Quiet Horizon', price: 329, quantity: 1 },
+    { id: 'velvet-silence', title: 'Velvet Silence', price: 549, quantity: 1 },
+    { id: 'midnight-bloom', title: 'Midnight Bloom', price: 599, quantity: 1 },
     { id: 'unlisted-item', title: 'Unlisted item', price: 75, quantity: 1 },
   ]);
   assert.equal(migrated[0].price, 949);
@@ -234,7 +259,88 @@ test('saved carts use current artwork prices before checkout totals are calculat
   assert.equal(migrated[1].id, 'liminal-equilibrium');
   assert.equal(migrated[1].price, 399);
   assert.equal(migrated[2].price, 75);
-  assert.match(checkout, /window\.normalizeKabulArtCart\(JSON\.parse\(savedCart\)\)/);
+  assert.equal(migrated.some((item) => item.id === 'veiled-memories'), false);
+  assert.equal(migrated.some((item) => item.id === 'echoes-of-dawn'), false);
+  assert.equal(migrated.some((item) => ['quiet-horizon', 'velvet-silence', 'midnight-bloom'].includes(item.id)), false);
+  assert.match(checkout, /const readCart = \(\) =>/);
+  assert.match(checkout, /cart = readCart\(\)/);
+  assert.match(checkout, /if \(!cart.length\)/);
+
+  const mixedDraft = browser.window.filterKabulArtPendingOrder({
+    name: 'Test Buyer',
+    email: 'test@example.invalid',
+    message: 'Artwork order inquiry\n\n1 × Golden Horizon — $949 CAD\n1 × Veiled Memories — $699 CAD\n\nArtwork subtotal: $1,648 CAD',
+  });
+  assert.equal(mixedDraft.removed, true);
+  assert.match(mixedDraft.order.message, /Golden Horizon/);
+  assert.doesNotMatch(mixedDraft.order.message, /Veiled Memories/);
+  assert.match(mixedDraft.order.message, /Artwork subtotal: \$949 CAD/);
+  const pausedOnlyDraft = browser.window.filterKabulArtPendingOrder({
+    message: 'Artwork order inquiry\n\n1 × Midnight Bloom — $599 CAD\n\nArtwork subtotal: $599 CAD',
+  });
+  assert.equal(pausedOnlyDraft.order, null);
+});
+
+test('approved product photographs match across metadata, galleries, home cards, and cart records', () => {
+  const mappings = [
+    ['golden-horizon', 'images/paintings/abstract-2-canvas.png'],
+    ['amber-drift', 'images/paintings/amber-drift.png'],
+    ['still-waters', 'images/paintings/still-waters.png'],
+    ['liminal-equilibrium', 'images/paintings/liminal-equilibrium.png'],
+  ];
+  const script = readOutput('script.js');
+
+  for (const [slug, source] of mappings) {
+    const page = readOutput(`${slug}.html`);
+    assert.match(page, new RegExp(`data-image="${source.replaceAll('.', '\\.')}"`), `${slug} full-size gallery source`);
+    assert.match(page, new RegExp(`https://kabulart\\.ca/${source.replaceAll('/', '\\/').replaceAll('.', '\\.')}"`), `${slug} structured/social image`);
+    const recordStart = script.indexOf(`title: '${slug === 'golden-horizon' ? 'Golden Horizon' : slug === 'amber-drift' ? 'Amber Drift' : slug === 'still-waters' ? 'Still Waters' : 'Liminal Equilibrium'}',`);
+    const recordEnd = script.indexOf('\n        },', recordStart);
+    assert.notEqual(recordStart, -1);
+    assert.ok(script.slice(recordStart, recordEnd).includes(source), `${slug} homepage fallback source`);
+  }
+
+  const golden = readOutput('golden-horizon.html');
+  assert.equal([...golden.matchAll(/class="thumb-btn(?: active)?"/g)].length, 1, 'Golden Horizon must not mix candidate alternate canvases');
+  assert.doesNotMatch(golden, /golden-horizon [12]\.png|golden-horizon-detail-[12]/);
+  const earth = readOutput('earth-harmony.html');
+  assert.match(earth, /data-image="images\/paintings\/earth-harmony-set\.webp\.png"/);
+  assert.match(earth, /data-image="images\/paintings\/earth-harmony-left\.webp"/);
+  assert.match(earth, /data-image="images\/paintings\/earth-harmony-right\.webp"/);
+  assert.match(earth, /earth-harmony-(?:set|left|right)-/);
+  const ivory = readOutput('ivory-harmony.html');
+  assert.match(ivory, /data-image="images\/paintings\/ivory-harmony\.webp"/);
+  assert.match(ivory, /images\/paintings\/ivory-harmony\.webp/);
+});
+
+test('unverified artwork listings are photo-free, text-only, and unavailable for purchase', () => {
+  const paused = ['veiled-memories', 'echoes-of-dawn', 'quiet-horizon', 'velvet-silence', 'midnight-bloom'];
+  const script = readOutput('script.js');
+  const homepage = readOutput('index.html');
+
+  for (const slug of paused) {
+    const page = readOutput(`${slug}.html`);
+    assert.match(page, /data-artwork-status="photo-pending"/);
+    assert.match(page, /Photography coming soon/);
+    assert.match(page, /purchases paused/i);
+    assert.doesNotMatch(page, /\bdata-add-to-cart\b/);
+    assert.doesNotMatch(page, /(?:og:image|twitter:image)/i);
+    const detail = page.match(/<section class="artwork-detail-section"[\s\S]*?<\/section>/i)?.[0] || '';
+    assert.doesNotMatch(detail, /<img\b/i, `${slug} detail must be text-only`);
+    const productData = JSON.parse(page.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i)[1]);
+    const product = (Array.isArray(productData['@graph']) ? productData['@graph'] : [productData])
+      .find((record) => (Array.isArray(record['@type']) ? record['@type'] : [record['@type']]).includes('Product'));
+    assert.equal(product.image, undefined);
+    assert.equal(product.offers.availability, 'https://schema.org/OutOfStock');
+  }
+
+  assert.match(homepage, /Photography coming soon/);
+  assert.doesNotMatch(homepage, /data-title="Veiled Memories" data-price="699"/);
+  assert.match(script, /KABUL_PHOTO_PENDING_ARTWORK_IDS/);
+  assert.match(script, /if \(window\.KABUL_PHOTO_PENDING_ARTWORK_IDS\.includes\(id\)\) return/);
+  assert.match(script, /item\.status === 'photo-pending'/);
+  assert.match(script, /const pausedTitles = new Set\(\['Veiled Memories', 'Echoes of Dawn', 'Quiet Horizon', 'Velvet Silence', 'Midnight Bloom'\]\)/);
+  assert.match(script, /localStorage\.setItem\('pending-order', JSON\.stringify\(pendingOrder\)\)/);
 });
 
 test('commission cards publish all approved CAD starting prices', () => {

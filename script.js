@@ -12,9 +12,14 @@ window.KABUL_ARTWORK_PRICES = Object.freeze({
     'ivory-harmony': 129,
 });
 
+window.KABUL_PHOTO_PENDING_ARTWORK_IDS = Object.freeze([
+    'veiled-memories', 'echoes-of-dawn', 'quiet-horizon', 'velvet-silence', 'midnight-bloom',
+]);
+
 window.normalizeKabulArtCart = (items) => {
     if (!Array.isArray(items)) return [];
-    return items.map((item) => {
+    const photoPendingIds = new Set(window.KABUL_PHOTO_PENDING_ARTWORK_IDS);
+    return items.flatMap((item) => {
         const title = String(item.title || 'Artwork');
         const titleSlug = title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         const savedId = String(item.id || titleSlug);
@@ -22,16 +27,43 @@ window.normalizeKabulArtCart = (items) => {
             && window.KABUL_ARTWORK_PRICES[titleSlug] !== undefined
             ? titleSlug
             : savedId;
+        if (photoPendingIds.has(id) || photoPendingIds.has(titleSlug)) return [];
         const savedPrice = Number(String(item.price || 0).replace(/[^0-9.]/g, '')) || 0;
-        return {
+        return [{
             id,
             title,
             price: window.KABUL_ARTWORK_PRICES[id] ?? savedPrice,
             image: String(item.image || 'images/optimized/abstract-2-canvas-640.jpg'),
             size: String(item.size || ''),
             quantity: Math.max(1, Number(item.quantity) || 1),
-        };
+        }];
     });
+};
+
+window.filterKabulArtPendingOrder = (orderData) => {
+    if (!orderData || typeof orderData.message !== 'string') return { order: orderData, removed: false };
+    const pausedTitles = new Set(['Veiled Memories', 'Echoes of Dawn', 'Quiet Horizon', 'Velvet Silence', 'Midnight Bloom']);
+    const lines = orderData.message.split('\n');
+    const itemPattern = /^\s*\d+\s×\s(.+?)\s—\s\$([\d,]+)(?:\.\d{2})?\sCAD\s*$/i;
+    const keptLines = lines.filter((line) => {
+        const item = line.match(itemPattern);
+        return !item || !pausedTitles.has(item[1].trim());
+    });
+    const removed = keptLines.length !== lines.length;
+    if (!removed) return { order: orderData, removed: false };
+
+    const remainingItems = keptLines.map((line) => line.match(itemPattern)).filter(Boolean);
+    if (!remainingItems.length) return { order: null, removed: true };
+    const subtotal = remainingItems.reduce((sum, [, , amount]) => sum + Number(amount.replaceAll(',', '')), 0);
+    return {
+        order: {
+            ...orderData,
+            message: keptLines.map((line) => line.startsWith('Artwork subtotal:')
+                ? `Artwork subtotal: $${subtotal.toLocaleString('en-CA')} CAD`
+                : line).join('\n'),
+        },
+        removed: true,
+    };
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -381,8 +413,8 @@ document.addEventListener('DOMContentLoaded', () => {
             medium: 'Mixed Media',
             dimensions: '30 × 40 in',
             price: window.KABUL_ARTWORK_PRICES['veiled-memories'],
-            status: 'available',
-            image: 'images/paintings/still-waters.png',
+            status: 'photo-pending',
+            image: '',
             altText: 'Veiled Memories original abstract painting by Farhad',
             description: 'Veiled Memories is an original abstract mixed media painting by Farhad for Kabul Art, layered with translucent forms and atmospheric depth.',
             featured: true,
@@ -394,8 +426,8 @@ document.addEventListener('DOMContentLoaded', () => {
             medium: 'Oil on canvas',
             dimensions: '20 × 24 in',
             price: window.KABUL_ARTWORK_PRICES['echoes-of-dawn'],
-            status: 'available',
-            image: 'images/paintings/liminal-equilibrium.png',
+            status: 'photo-pending',
+            image: '',
             altText: 'Echoes of Dawn original abstract oil painting on canvas by Kabul Art',
             description: 'Echoes of Dawn is an original abstract oil painting on canvas by Farhad for Kabul Art, with soft luminous forms and contemplative depth.',
             year: '2024',
@@ -406,8 +438,8 @@ document.addEventListener('DOMContentLoaded', () => {
             medium: 'Acrylic on canvas',
             dimensions: '18 × 24 in',
             price: window.KABUL_ARTWORK_PRICES['quiet-horizon'],
-            status: 'available',
-            image: 'images/paintings/still-waters.png',
+            status: 'photo-pending',
+            image: '',
             altText: 'Quiet Horizon original abstract acrylic painting on canvas by Kabul Art',
             description: 'Quiet Horizon is an original abstract acrylic painting on canvas by Farhad for Kabul Art, designed to bring calm, balance, and elegance to modern interiors.',
             year: '2024',
@@ -419,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dimensions: '16 × 20 in',
             price: window.KABUL_ARTWORK_PRICES['still-waters'],
             status: 'available',
-            image: 'images/paintings/abstract-2-canvas.png',
+            image: 'images/paintings/still-waters.png',
             altText: 'Still Waters original abstract mixed media painting by Kabul Art',
             description: 'Still Waters is an original abstract mixed media painting by Farhad for Kabul Art, with reflective layers and quiet depth for contemporary interiors.',
             year: '2024',
@@ -431,7 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dimensions: '40 × 30 in',
             price: window.KABUL_ARTWORK_PRICES['amber-drift'],
             status: 'available',
-            image: 'images/paintings/abstract-2-canvas.png',
+            image: 'images/paintings/amber-drift.png',
             altText: 'Amber Drift original abstract acrylic painting on canvas by Kabul Art',
             description: 'Amber Drift is an original abstract acrylic painting on canvas by Farhad for Kabul Art, featuring warm golden tones and luminous movement.',
             year: '2024',
@@ -442,8 +474,8 @@ document.addEventListener('DOMContentLoaded', () => {
             medium: 'Oil on canvas',
             dimensions: '28 × 22 in',
             price: window.KABUL_ARTWORK_PRICES['velvet-silence'],
-            status: 'available',
-            image: 'images/paintings/liminal-equilibrium.png',
+            status: 'photo-pending',
+            image: '',
             altText: 'Velvet Silence original abstract oil painting on canvas by Kabul Art',
             description: 'Velvet Silence is an original abstract oil painting on canvas by Farhad for Kabul Art, with rich layered tones, stillness, and depth for modern interiors.',
             year: '2024',
@@ -454,8 +486,8 @@ document.addEventListener('DOMContentLoaded', () => {
             medium: 'Mixed media',
             dimensions: '34 × 28 in',
             price: window.KABUL_ARTWORK_PRICES['midnight-bloom'],
-            status: 'available',
-            image: 'images/paintings/still-waters.png',
+            status: 'photo-pending',
+            image: '',
             altText: 'Midnight Bloom original abstract mixed media painting by Kabul Art',
             description: 'Midnight Bloom is an original abstract mixed media painting by Farhad for Kabul Art, with layered texture, shadowed forms, and quiet dramatic depth.',
             year: '2024',
@@ -467,7 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dimensions: '2 canvases; each 24 × 30 in; set 48 × 30 in (excluding spacing)',
             price: window.KABUL_ARTWORK_PRICES['earth-harmony'],
             status: 'available',
-            image: 'images/optimized/earth-harmony-set-1536.webp',
+            image: 'images/paintings/earth-harmony-set.webp.png',
             altText: 'Earth & Harmony pair of raised-texture abstract canvases in cream and warm brown',
             description: 'A set of two unframed stretched canvases in original acrylic with hand-applied raised texture. Each canvas measures 24 × 30 inches (61 × 76.2 cm); the pair measures 48 × 30 inches excluding spacing.',
             featured: true,
@@ -479,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dimensions: '30 × 40 cm (approximately 12 × 16 in)',
             price: window.KABUL_ARTWORK_PRICES['ivory-harmony'],
             status: 'available',
-            image: 'images/optimized/ivory-harmony-1086.webp',
+            image: 'images/paintings/ivory-harmony.webp',
             altText: 'Ivory Harmony unframed black and off-white abstract canvas with raised curved texture',
             description: 'An unframed black and off-white abstract canvas in original acrylic on stretched canvas with hand-applied raised 3D texture. Dimensions are 30 × 40 cm (approximately 12 × 16 inches).',
             featured: true,
@@ -656,18 +688,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const optimizedCardImages = {
         'golden-horizon': 'images/optimized/abstract-2-canvas-640.jpg',
         'liminal-equilibrium': 'images/optimized/liminal-equilibrium-640.jpg',
-        'veiled-memories': 'images/optimized/still-waters-640.jpg',
-        'echoes-of-dawn': 'images/optimized/liminal-equilibrium-640.jpg',
-        'quiet-horizon': 'images/optimized/still-waters-640.jpg',
-        'still-waters': 'images/optimized/abstract-2-canvas-640.jpg',
-        'amber-drift': 'images/optimized/abstract-2-canvas-640.jpg',
-        'velvet-silence': 'images/optimized/liminal-equilibrium-640.jpg',
-        'midnight-bloom': 'images/optimized/still-waters-640.jpg',
+        'still-waters': 'images/optimized/still-waters-640.jpg',
+        'amber-drift': 'images/optimized/amber-drift-640.webp',
         'earth-harmony': 'images/optimized/earth-harmony-set-480.webp',
         'ivory-harmony': 'images/optimized/ivory-harmony-360.webp',
     };
 
     const responsiveCardImageSets = {
+        'still-waters': 'images/optimized/still-waters-480.webp 480w, images/optimized/still-waters-800.webp 800w, images/optimized/still-waters-1122.webp 1122w',
+        'amber-drift': 'images/optimized/amber-drift-480.webp 480w, images/optimized/amber-drift-640.webp 640w, images/optimized/amber-drift-800.webp 800w',
         'earth-harmony': 'images/optimized/earth-harmony-set-480.webp 480w, images/optimized/earth-harmony-set-800.webp 800w, images/optimized/earth-harmony-set-1200.webp 1200w, images/optimized/earth-harmony-set-1536.webp 1536w',
         'ivory-harmony': 'images/optimized/ivory-harmony-360.webp 360w, images/optimized/ivory-harmony-640.webp 640w, images/optimized/ivory-harmony-960.webp 960w, images/optimized/ivory-harmony-1086.webp 1086w',
     };
@@ -733,15 +762,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!galleryGrid) return;
         galleryGrid.innerHTML = galleryItems.map((item) => `
             <article class="project-card reveal" data-medium="${item.medium}" data-status="${item.status}" data-title="${item.title}" data-image="${item.image}" data-size="${item.size}" data-price="${item.price}" data-description="${item.description}">
-                <img class="project-image" src="${item.cardImage || optimizedCardImages[item.id] || item.image}" ${getResponsiveCardImageAttributes(item.id)} alt="${item.alt || `${item.title} original artwork`}" loading="lazy" decoding="async" data-lightbox-src="${item.image}">
+                ${item.status === 'photo-pending' ? '<div class="artwork-photo-placeholder" role="note">Photography coming soon</div>' : `<img class="project-image" src="${item.cardImage || optimizedCardImages[item.id] || item.image}" ${getResponsiveCardImageAttributes(item.id)} alt="${item.alt || `${item.title} original artwork`}" loading="lazy" decoding="async" data-lightbox-src="${item.image}">`}
                 <div class="project-info">
                     <div class="painting-badges">
-                        <span class="badge ${item.status === 'Sold' ? 'badge-sold' : 'badge-available'}">${item.status || 'Available'}</span>
+                        <span class="badge ${item.status === 'sold' || item.status === 'Sold' ? 'badge-sold' : 'badge-available'}">${item.status === 'photo-pending' ? 'Photography coming soon' : item.status || 'Available'}</span>
                     </div>
                     <span>${item.medium} • ${item.size}</span>
                     <h3>${item.title}</h3>
                     <p>${item.price}</p>
-                    <button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${String(item.price).replace(/[^0-9]/g, '')}" data-image="${item.image}" data-size="${item.size}">Add to Cart</button>
+                    ${item.status === 'photo-pending' ? '<span class="purchase-unavailable">Purchases paused until original photography is verified.</span>' : `<button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${String(item.price).replace(/[^0-9]/g, '')}" data-image="${item.image}" data-size="${item.size}">Add to Cart</button>`}
                 </div>
             </article>
         `).join('');
@@ -766,6 +795,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const bindGalleryCardEvents = () => {
         getGalleryCards().forEach((card) => {
             if (card.dataset.galleryBound === 'true') return;
+            if (card.dataset.status === 'photo-pending') {
+                card.dataset.galleryBound = 'true';
+                return;
+            }
             const image = card.querySelector('.project-image');
 
             card.addEventListener('click', (event) => {
@@ -870,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalizedMedium = medium.toLowerCase();
         const normalizedStatus = (painting.status || 'available').toLowerCase();
         const slug = painting.slug || createSlugFromTitle(painting.title || '');
-        const image = painting.image || 'images/paintings/abstract-2-canvas.png';
+        const image = painting.image || (normalizedStatus === 'photo-pending' ? '' : 'images/paintings/abstract-2-canvas.png');
 
         return {
             id: painting.id || slug || `painting-${Date.now()}`,
@@ -899,16 +932,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         collectionGrid.innerHTML = items.map((item) => `
             <article class="collection-card">
-              <img src="${item.cardImage || item.image}" ${getResponsiveCardImageAttributes(item.slug)} alt="${item.alt}" loading="lazy" decoding="async">
+              ${item.status === 'photo-pending' ? '<div class="artwork-photo-placeholder" role="note">Photography coming soon</div>' : `<img src="${item.cardImage || item.image}" ${getResponsiveCardImageAttributes(item.slug)} alt="${item.alt}" loading="lazy" decoding="async">`}
               <div class="collection-card-body">
                 <h3>${item.title}</h3>
                 <p class="card-subtitle">${formatMediumLabel(item.medium)}</p>
                 <p class="card-meta">${item.size || 'Custom size'}</p>
-                <p class="card-status">${item.status === 'sold' ? 'Sold' : item.status === 'reserved' ? 'Reserved' : 'Available'}</p>
+                <p class="card-status">${item.status === 'photo-pending' ? 'Photography coming soon' : item.status === 'sold' ? 'Sold' : item.status === 'reserved' ? 'Reserved' : 'Available'}</p>
                 <p class="card-price">${item.price}</p>
                 <div class="painting-actions">
                   <a class="button small-button secondary-button" href="${getArtworkPageHref(item.slug)}">View Artwork</a>
-                  <button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${item.priceValue}" data-image="${item.image}" data-size="${item.size}">Add to Cart</button>
+                  ${item.status === 'photo-pending' ? '<span class="purchase-unavailable">Purchases paused until original photography is verified.</span>' : `<button class="button small-button add-to-cart" type="button" data-title="${item.title}" data-price="${item.priceValue}" data-image="${item.image}" data-size="${item.size}">Add to Cart</button>`}
                 </div>
               </div>
             </article>
@@ -1066,7 +1099,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const artworkSlug = document.body.dataset.artworkSlug;
         if (artworkSlug) {
             const matchingPainting = paintingsData.find((item) => item.slug === artworkSlug);
-            if (matchingPainting) {
+            if (matchingPainting && matchingPainting.status !== 'photo-pending') {
                 applyArtworkTemplate(matchingPainting);
             }
         }
@@ -1811,6 +1844,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const addToCart = (title, price, image, size = '') => {
         const id = createSlugFromTitle(title);
+        if (window.KABUL_PHOTO_PENDING_ARTWORK_IDS.includes(id)) return;
         if (!cart.some((item) => item.id === id)) {
             cart.push({ id, title, price: Number(String(price).replace(/[^0-9.]/g, '')) || 0, image, size, quantity: 1 });
             saveCart();
@@ -1881,7 +1915,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     window.addEventListener('pageshow', () => { cart = readCart(); updateCart(); });
     updateCart();
-    if (cart.length) saveCart();
+    saveCart();
     document.addEventListener('focusin', (event) => {
         if (cartSidebar?.classList.contains('open') && event.target instanceof Node && !cartSidebar.contains(event.target)) {
             cartClose?.focus({ preventScroll: true });
@@ -1914,10 +1948,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== CONTACT FORM AUTO-FILL (from checkout) =====
     const contactForm = document.getElementById('contact-form');
     const formStatus = document.getElementById('form-status');
-    const pendingOrder = localStorage.getItem('pending-order');
+    let pendingOrder = null;
+    try {
+        pendingOrder = JSON.parse(localStorage.getItem('pending-order') || 'null');
+    } catch {
+        localStorage.removeItem('pending-order');
+    }
+
+    if (pendingOrder) {
+        const filteredOrder = window.filterKabulArtPendingOrder(pendingOrder);
+        pendingOrder = filteredOrder.order;
+        if (filteredOrder.removed) {
+            if (pendingOrder) localStorage.setItem('pending-order', JSON.stringify(pendingOrder));
+            else localStorage.removeItem('pending-order');
+            if (formStatus) formStatus.textContent = 'Unverified artwork was removed from your saved order request. Review the remaining items before sending.';
+        }
+    }
 
     if (pendingOrder && contactForm) {
-        const orderData = JSON.parse(pendingOrder);
+        const orderData = pendingOrder;
         const nameField = document.getElementById('name');
         const emailField = document.getElementById('email');
         const messageField = document.getElementById('message');
